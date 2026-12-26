@@ -19,6 +19,7 @@ data/
 output/
 models/
 results/
+reports/
 *.safetensors
 *.safetensors.index.json
 *.pdparams

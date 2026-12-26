@@ -182,3 +182,28 @@ code { padding: 1px 4px; border-radius: 4px; background: #eef2f0; font-family: "
   .task-actions { flex-wrap: wrap; }
   .footer { flex-direction: column; }
 }
+
+/* DOC-05：任务记录分页/筛选 */
+.history-modal {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
+  padding: 20px; background: rgba(23, 33, 31, 0.42);
+}
+.history-card {
+  width: min(760px, 100%); max-height: 82vh; display: flex; flex-direction: column;
+  gap: 14px; padding: 22px; border-radius: 18px; background: var(--panel);
+  border: 1px solid var(--line); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+}
+.history-head, .history-foot, .history-filters { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.history-filters input { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fafcfb; }
+.history-filters select { padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fafcfb; }
+.history-list { min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fbfdfc; text-align: left; color: var(--ink);
+}
+.history-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.history-item .meta { color: var(--muted); font-size: 12px; }
+.history-empty { padding: 28px 10px; text-align: center; color: var(--muted); font-size: 13px; }
+.history-foot { color: var(--muted); font-size: 12px; }
+.history-foot div { display: flex; gap: 8px; }

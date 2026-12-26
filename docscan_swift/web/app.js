@@ -272,7 +272,15 @@
     badge.textContent = task.status;
     badge.className = `status-badge ${statusClass(task.status)}`;
     byId("progressBar").style.width = `${task.progress.percent}%`;
-    byId("progressText").textContent = `${phaseLabels[task.progress.phase] || task.progress.phase} · ${task.progress.completed_segments}/${task.progress.total_segments} 段 · ${task.progress.percent}%`;
+    const totalPages = Number(task.progress.total_pages || 0);
+    const donePages = Number(task.progress.completed_pages || 0);
+    const pagePart = totalPages
+      ? ` · 第 ${Math.min(totalPages, donePages + (task.status === "SUCCEEDED" ? 0 : 1))}/${totalPages} 页`
+      : "";
+    const etaPart = Number.isFinite(task.progress.eta_seconds) && task.progress.eta_seconds !== null
+      ? ` · 预计剩余 ${Math.max(0, Math.round(task.progress.eta_seconds))} 秒`
+      : "";
+    byId("progressText").textContent = `${phaseLabels[task.progress.phase] || task.progress.phase} · ${task.progress.completed_segments}/${task.progress.total_segments} 段 · ${task.progress.percent}%${pagePart}${etaPart}`;
     const error = byId("taskError");
     error.hidden = !task.error;
     error.textContent = task.error ? `${task.error.code}: ${task.error.message}` : "";
@@ -357,6 +365,100 @@
     }
   }
 
+  const historyState = { offset: 0, limit: 20, total: 0 };
+
+  async function loadHistory() {
+    const params = new URLSearchParams({
+      offset: String(historyState.offset),
+      limit: String(historyState.limit),
+    });
+    const query = byId("historyQuery").value.trim();
+    const status = byId("historyStatus").value;
+    if (query) params.set("q", query);
+    if (status) params.set("status", status);
+    try {
+      const payload = await api(`/api/tasks?${params.toString()}`);
+      historyState.total = Number(payload.total || 0);
+      renderHistory(payload.tasks || payload.items || []);
+    } catch (error) {
+      byId("historyList").replaceChildren();
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = `任务记录加载失败：${error.message}`;
+      byId("historyList").appendChild(empty);
+    }
+  }
+
+  function renderHistory(items) {
+    const list = byId("historyList");
+    list.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "没有匹配的任务";
+      list.appendChild(empty);
+    }
+    for (const task of items) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "history-item";
+      const title = document.createElement("span");
+      title.textContent = task.source_name || task.filename || task.id;
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      const status = task.status || "UNKNOWN";
+      meta.textContent = `${statusLabels[status] || status} · ${task.progress?.percent ?? 0}%`;
+      button.append(title, meta);
+      button.addEventListener("click", () => openHistoryTask(task.id));
+      list.appendChild(button);
+    }
+    byId("historyTotal").textContent = `${historyState.total} 条`;
+    byId("historyPrev").disabled = historyState.offset <= 0;
+    byId("historyNext").disabled = historyState.offset + historyState.limit >= historyState.total;
+  }
+
+  async function openHistoryTask(taskId) {
+    try {
+      state.task = await api(`/api/tasks/${taskId}`);
+      state.pageIndex = 0;
+      renderTask();
+      byId("historyModal").hidden = true;
+    } catch (error) {
+      toast(`任务加载失败：${error.message}`);
+    }
+  }
+
+  function bindHistory() {
+    const modal = byId("historyModal");
+    byId("historyButton").addEventListener("click", () => {
+      modal.hidden = false;
+      historyState.offset = 0;
+      loadHistory();
+    });
+    byId("historyClose").addEventListener("click", () => { modal.hidden = true; });
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) modal.hidden = true;
+    });
+    byId("historyQuery").addEventListener("change", () => {
+      historyState.offset = 0;
+      loadHistory();
+    });
+    byId("historyStatus").addEventListener("change", () => {
+      historyState.offset = 0;
+      loadHistory();
+    });
+    byId("historyPrev").addEventListener("click", () => {
+      historyState.offset = Math.max(0, historyState.offset - historyState.limit);
+      loadHistory();
+    });
+    byId("historyNext").addEventListener("click", () => {
+      if (historyState.offset + historyState.limit < historyState.total) {
+        historyState.offset += historyState.limit;
+        loadHistory();
+      }
+    });
+  }
+
   function bindEvents() {
     const input = byId("fileInput");
     const dropzone = byId("dropzone");
@@ -404,5 +506,6 @@
   }
 
   bindEvents();
+  bindHistory();
   loadModels();
 })();

@@ -14,6 +14,7 @@ GROUNDING_RE = re.compile(
 TABLE_SEPARATOR_RE = re.compile(
     r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$"
 )
+SCHEMA_VERSION = "1.0"
 
 
 def utc_now() -> str:
@@ -383,7 +384,7 @@ def combine_page_markdown(pages: list[dict[str, Any]]) -> str:
 
 def build_document_payload(task: dict[str, Any], pages: list[dict[str, Any]]) -> dict[str, Any]:
     return {
-        "schema_version": "1.0",
+        "schema_version": SCHEMA_VERSION,
         "generated_at": utc_now(),
         "task": {
             key: task.get(key)

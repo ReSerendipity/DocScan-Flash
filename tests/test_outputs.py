@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from docscan_swift.adapters.base import Block, OCRResult
 from docscan_swift.outputs import (
+    build_document_payload,
     build_page_output,
     combine_page_markdown,
     parse_lighton_result,
@@ -79,6 +80,14 @@ def test_empty_model_output_remains_empty():
     }])
     assert page["status"] == "EMPTY"
     assert page["markdown"] == "" and page["blocks"] == []
+
+
+def test_document_payload_declares_schema_version_and_stable_fields():
+    payload = build_document_payload({"id": "task-1", "source_name": "a.pdf"}, [])
+    assert payload["schema_version"] == "1.0"
+    assert set(payload) == {"schema_version", "generated_at", "task", "document", "combined_markdown"}
+    assert payload["document"] == {"page_count": 0, "pages": []}
+    assert payload["task"]["id"] == "task-1"
 
 
 def test_combined_markdown_keeps_page_boundaries():

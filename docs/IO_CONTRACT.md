@@ -53,6 +53,13 @@ PDF 渲染使用白色背景；图片会应用 EXIF 方向并转为 RGB。纯白
 
 `task` 包含 `id`、`source_name`、`media_type`、`model`、`model_label`、`language_hint`、`render_dpi`、`segment_long_pages`、`attempt`、`retry_of`、`created_at`、`finished_at`。
 
+### 3.1 版本与兼容
+
+- 当前 `schema_version` 为 `1.0`（`build_document_payload` 与批量清单同源常量）。
+- `1.x` 内只允许新增可选字段；消费者必须忽略未知字段，不得因新增字段失败。
+- 删除字段、改字段语义或改类型属于破坏性变更，必须提升主版本并提供迁移说明；当前没有 `2.0` 产物。
+- 契约测试见 `tests/test_outputs.py::test_document_payload_declares_schema_version_and_stable_fields`。
+
 每个页面对象包含：
 
 | 字段 | 含义 |

@@ -12,7 +12,7 @@ from docscan_swift.config import Settings
 from docscan_swift.documents import sniff_media_type
 from docscan_swift.errors import DocScanError
 from docscan_swift.models import get_model
-from docscan_swift.outputs import utc_now
+from docscan_swift.outputs import SCHEMA_VERSION, utc_now
 from docscan_swift.tasks import TaskManager
 
 _SUPPORTED_SUFFIXES = {".png", ".jpg", ".jpeg", ".pdf"}
@@ -54,7 +54,7 @@ def _expand_inputs(raw_paths: list[str]) -> list[Path]:
 
 def _load_manifest(path: Path) -> dict[str, Any]:
     if not path.is_file():
-        return {"schema_version": "1.0", "created_at": utc_now(), "entries": []}
+        return {"schema_version": SCHEMA_VERSION, "created_at": utc_now(), "entries": []}
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or payload.get("schema_version") != "1.0":
         raise ValueError("批量清单格式或版本不受支持。")

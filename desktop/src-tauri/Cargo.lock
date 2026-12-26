@@ -842,6 +842,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "family-core",
  "log",
  "serde",
  "serde_json",
@@ -1009,6 +1010,10 @@ dependencies = [
  "event-listener",
  "pin-project-lite",
 ]
+
+[[package]]
+name = "family-core"
+version = "0.1.0"
 
 [[package]]
 name = "fastrand"

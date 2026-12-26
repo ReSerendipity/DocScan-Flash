@@ -18,10 +18,10 @@ import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Callable
-from urllib.error import URLError
-from urllib.request import urlopen
 
 import uvicorn
+
+from family_core.remote import RemoteUnavailable, request_json
 
 from docscan_swift.adapters import LightOnAdapter, PaddleAdapter
 from docscan_swift.config import Settings
@@ -607,14 +607,11 @@ def discover_server_url(
             candidates.append(f"http://127.0.0.1:{port}")
     for base in candidates:
         try:
-            with urlopen(f"{base}/api/health", timeout=timeout) as response:
-                if response.status != 200:
-                    continue
-                payload = json.loads(response.read(4096).decode("utf-8"))
-            if isinstance(payload, dict) and payload.get("status") == "ok":
-                return base
-        except (OSError, URLError, ValueError, TimeoutError):
+            payload = request_json(base, "/api/health", timeout=timeout)
+        except RemoteUnavailable:
             continue
+        if isinstance(payload, dict) and payload.get("status") == "ok":
+            return base
     return None
 
 
@@ -628,8 +625,10 @@ def system_health(
     base = discover_server_url(settings, explicit, no_remote=no_remote)
     if base is None:
         return {"status": "unavailable", "server": None, "detail": "未发现可用的常驻服务"}
-    with urlopen(f"{base}/api/health", timeout=2.0) as response:
-        payload = json.loads(response.read(4096).decode("utf-8"))
+    try:
+        payload = request_json(base, "/api/health", timeout=2.0)
+    except RemoteUnavailable as exc:
+        return {"status": "unavailable", "server": base, "detail": str(exc)}
     return {"status": "ok", "server": base, "payload": payload}
 
 

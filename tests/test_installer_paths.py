@@ -8,7 +8,12 @@
 
 from __future__ import annotations
 
-ENTRY = r"C:\Users\Doro\AppData\Local\Programs\DocScan-Swift"
+import os
+import tempfile
+
+# 合成夹具：按本机环境动态拼出同形态安装目录，源码不写死机器路径。
+_ENTRY_ROOT = os.environ.get("LOCALAPPDATA", tempfile.gettempdir()).rstrip("\\")
+ENTRY = _ENTRY_ROOT + r"\Programs\DocScan-Swift"
 
 
 def add_to_user_path(path: str, entry: str = ENTRY) -> str:

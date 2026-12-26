@@ -1,10 +1,10 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
   DocScan-Swift 桌面版完整构建：runtime → staging → 冒烟 → 数据分卷 → NSIS → SHA256SUMS。
 
 .DESCRIPTION
-  所有 target/staging/分卷/临时解包落 D 盘构建根（默认 D:\R5Build\DocScan-Swift）：
+  所有 target/staging/分卷/临时解包落构建根（默认 <仓库根>\build，可用 -BuildRoot 覆盖）：
     cargo-target\              CARGO_TARGET_DIR
     tmp\                       TEMP/TMP
     runtime\                   由 C:\Python312 base + .venv-real\Lib\site-packages 复制的独立运行时
@@ -21,7 +21,7 @@
 param(
     [string]$Version = '',
     [string]$Root = '',
-    [string]$BuildRoot = 'D:\R5Build\DocScan-Swift',
+    [string]$BuildRoot = '',
     [string]$BasePython = '',
     [string]$VenvDir = '',
     [string]$MaxPartBytes = '1900MB',
@@ -116,6 +116,9 @@ if (-not (Test-Path -LiteralPath (Join-Path $BasePython 'python.exe'))) {
     throw "BasePython 缺少 python.exe：$BasePython"
 }
 
+if (-not $Version -and (Test-Path -LiteralPath (Join-Path $Root 'version.json'))) {
+    $Version = (Get-Content -LiteralPath (Join-Path $Root 'version.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
+}
 if (-not $Version) {
     $match = [regex]::Match((Get-Content -LiteralPath (Join-Path $Root 'docscan_swift\__init__.py') -Raw -Encoding UTF8), '(?m)^__version__\s*=\s*"([^"]+)"')
     if (-not $match.Success) { throw '无法从 docscan_swift/__init__.py 解析版本号' }
@@ -123,8 +126,8 @@ if (-not $Version) {
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "版本号必须是三段数字：$Version" }
 
+if (-not $BuildRoot) { $BuildRoot = Join-Path $Root 'build' }
 $BuildRoot = [System.IO.Path]::GetFullPath($BuildRoot)
-if ($BuildRoot -notmatch '^D:\\') { throw "构建根必须在 D 盘（当前 $BuildRoot）" }
 $targetDir = Join-Path $BuildRoot 'cargo-target'
 $tempDir = Join-Path $BuildRoot 'tmp'
 $runtimeDir = Join-Path $BuildRoot 'runtime'

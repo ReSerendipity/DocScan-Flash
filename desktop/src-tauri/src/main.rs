@@ -1,6 +1,7 @@
 // Prevents additional console window on Windows in release
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod family_update;
 mod health_check;
 mod paths;
 mod port_manager;
@@ -393,6 +394,10 @@ fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(Arc::new(StartupStore(Mutex::new(StartupSnapshot::default()))));
 
     window::build_main_window(&handle)?;
+
+    // FAM-13：启动静默检查更新（失败只记日志，不阻塞模型启动）。
+    let update_handle = handle.clone();
+    std::thread::spawn(move || updater::auto_check(update_handle));
 
     let startup_handle = handle.clone();
     let startup_state = python_state.clone();

@@ -24,19 +24,11 @@ def test_system_health_uses_portfile(tmp_path, monkeypatch, capsys) -> None:
     monkeypatch.setenv("DOCSCAN_DATA_DIR", str(tmp_path / "data"))
     write_port(18766, tmp_path / "data")
 
-    class FakeResponse:
-        status = 200
-
-        def read(self, _size: int) -> bytes:
-            return b'{"status": "ok", "bind": "127.0.0.1"}'
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_args) -> bool:
-            return False
-
-    monkeypatch.setattr(cli_service, "urlopen", lambda *_args, **_kwargs: FakeResponse())
+    monkeypatch.setattr(
+        cli_service,
+        "request_json",
+        lambda *_args, **_kwargs: {"status": "ok", "bind": "127.0.0.1"},
+    )
     assert main(["system", "health", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)["data"]
     assert payload["status"] == "ok"

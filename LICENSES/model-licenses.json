@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "matrix_version": "2026-12-05.1",
+  "product": {
+    "id": "docscan-swift",
+    "name": "DocScan-Swift",
+    "license_version": "1.0.0",
+    "eula_version": "1.0.0",
+    "components": [
+      {
+        "name": "项目代码",
+        "license": "Apache-2.0",
+        "commercial": true,
+        "source": "仓库 LICENSE",
+        "status": "verified"
+      },
+      {
+        "name": "PP-DocLayoutV2",
+        "license": "Apache-2.0",
+        "commercial": true,
+        "source": "PaddleOCR 官方模型卡",
+        "status": "verified"
+      },
+      {
+        "name": "PaddleOCR-VL-1.6",
+        "license": "Apache-2.0",
+        "commercial": true,
+        "source": "PaddleOCR 官方模型卡",
+        "status": "verified"
+      },
+      {
+        "name": "LightOnOCR 适配层",
+        "license": "未登记",
+        "commercial": false,
+        "source": "未在本仓固化",
+        "status": "unverified"
+      }
+    ]
+  }
+}

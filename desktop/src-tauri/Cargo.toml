@@ -14,6 +14,7 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+family-core = { path = "../vendor/family-core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
@@ -21,3 +22,6 @@ serde_json = "1"
 anyhow = "1"
 log = { version = "0.4", features = ["std", "alloc"] }
 chrono = "0.4"
+
+
+

@@ -82,4 +82,8 @@
 | `SHA256SUMS` | 覆盖 Setup 与全部分卷（LF 行尾） |
 | `upload-list.json` | 待上传清单（文件名/字节/SHA256） |
 
-构建根：`D:/R5Build/DocScan-Swift/`（`cargo-target`、`runtime`、`staging`、`dist`、`tmp` 全在 D 盘）。
+构建根：默认 `<仓库根>/build/`，可用 `-BuildRoot` 覆盖；`cargo-target`、`runtime`、`staging`、`dist`、`tmp` 均位于该目录。
+
+## FAM-07/08/09 状态
+
+发布清单/安装包必须带 SSH Ed25519 分离签名（`family-release-2026`，命名空间 `family-release`），更新器验签失败即拒绝。安装由 `family_update.ps1` 备份并轮询健康接口，失败回滚。许可接受记录由内置 `family_licensing.py` 持久化。权威细节见仓库 README 的「发布与更新（FAM-07/08/09）」。

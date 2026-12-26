@@ -19,6 +19,14 @@ ${Using:StrFunc} UnStrRep
 !define APP_REG_KEY "Software\DocScan-Swift"
 !define USER_DATA_DIR "$LOCALAPPDATA\DocScan-Swift"
 !define DATA_PREFIX "DocScan-Swift-Data.7z"
+!define UPDATE_RESULT "$LOCALAPPDATA\DocScan-Swift\updates\${APP_VERSION}\installer-result-${APP_VERSION}.json"
+
+!macro WriteFamilyUpdateResult SUCCESS MESSAGE
+  CreateDirectory "$LOCALAPPDATA\DocScan-Swift\updates\${APP_VERSION}"
+  FileOpen $9 "${UPDATE_RESULT}" w
+  FileWrite $9 '{"success":${SUCCESS},"message":"${MESSAGE}","version":"${APP_VERSION}"}'
+  FileClose $9
+!macroend
 
 !ifndef APP_VERSION
   !define APP_VERSION "0.1.0"
@@ -160,6 +168,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
     ${IfNot} ${Silent}
       MessageBox MB_ICONSTOP "缺少数据卷 ${DATA_PREFIX}.001。$\r$\n请把 Setup 与 DocScan-Swift-Data.7z.001..NNN 放在同一目录后再运行。"
     ${EndIf}
+    !insertmacro WriteFamilyUpdateResult "false" "missing data volume"
     Abort
   ${EndIf}
 
@@ -175,6 +184,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
     ${IfNot} ${Silent}
       MessageBox MB_ICONSTOP "数据解压失败（7z 错误码 $0）。请检查磁盘空间与数据卷完整性（SHA256SUMS）。"
     ${EndIf}
+    !insertmacro WriteFamilyUpdateResult "false" "7z extraction failed"
     Abort
   ${EndIf}
 
@@ -185,6 +195,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
     ${IfNot} ${Silent}
       MessageBox MB_ICONSTOP "安装异常：未找到 ${APP_EXE}。"
     ${EndIf}
+    !insertmacro WriteFamilyUpdateResult "false" "shell exe missing"
     Abort
   ${EndIf}
   ; ---------- CLI 全局命令：内嵌 shim + 注册当前用户 PATH ----------
@@ -197,6 +208,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
     ${IfNot} ${Silent}
       MessageBox MB_ICONSTOP "安装异常：缺少 app\scripts\desktop_launch.py，数据卷可能不完整。"
     ${EndIf}
+    !insertmacro WriteFamilyUpdateResult "false" "app code incomplete"
     Abort
   ${EndIf}
 
@@ -235,6 +247,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
   ; ---------- 自更新七步的第 7 步：装完自动重启 ----------
   ; 更新器下载单一完整包后以 `/S /RELAUNCH` 启动本安装器；普通安装不带标志，不受影响。
   ${StrStrAdv} $0 "$CMDLINE" "/RELAUNCH" ">" ">" 1 0 0
+  !insertmacro WriteFamilyUpdateResult "true" "installed"
   ${If} $0 != ""
     DetailPrint "更新安装完成，正在重新启动 ${APP_NAME}…"
     Exec '"$INSTDIR\${APP_EXE}"'

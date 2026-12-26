@@ -33,6 +33,7 @@ from docscan_swift.cli_output import (  # noqa: E402
     emit,
     end_json_mode,
 )
+from docscan_swift.family_cli import handle_meta_command  # noqa: E402
 
 _GLOBAL_VALUE_FLAGS = {"--server", "--data-dir"}
 _GLOBAL_BOOL_FLAGS = {"--json", "--no-remote", "--verbose"}
@@ -71,6 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
         description="DocScan-Swift CLI：本地 OCR 与文档解析（全局开关：--json/--server/--data-dir/--no-remote）",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_help = sub.add_parser("help", help="输出完整命令树；--json 输出机器可读契约")
+    p_help.add_argument("command_path", nargs="*", help="要查看的子命令路径，如 tasks submit")
+    sub.add_parser("doctor", help="环境自检：Python/版本源/数据目录/磁盘/端口/发布工具链")
 
     p_inspect = sub.add_parser("inspect", help="只检查文件签名、页数与尺寸，不创建任务")
     p_inspect.add_argument("file", help="PNG / JPEG / PDF 文件路径")
@@ -399,6 +404,9 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
 
 def main(argv: list[str] | None = None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
+    meta = handle_meta_command(raw, build_parser(), prog="docscan")
+    if meta is not None:
+        return meta
     try:
         rest, global_args = _extract_global_args(raw)
     except ValueError as exc:

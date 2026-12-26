@@ -14,7 +14,7 @@ use std::process::Command;
 
 use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::paths;
 
@@ -22,8 +22,27 @@ use crate::paths;
 const ASSET_TEMPLATE: &str = "DocScan-Swift-Setup-v{version}.exe";
 const DATA_PREFIX: &str = "DocScan-Swift-Data.7z.";
 const SUMS_NAME: &str = "SHA256SUMS";
-const RELEASES_API: &str = "https://api.github.com/repos/ReSerendipity/DocScan-Swift/releases/latest";
+const SUMS_SIG_NAME: &str = crate::family_update::SUMS_SIG_NAME;
 const UPDATES_DIR_ENV: &str = "DOCSCAN_UPDATES_DIR";
+
+/// FAM-12：更新 API 源可配置，只接受 https 或本机回环。
+fn family_normalize_base(raw: &str) -> Option<String> {
+    family_core::updater::normalize_api_base(raw)
+}
+
+fn family_api_base() -> String {
+    std::env::var("FAMILY_UPDATE_API_BASE")
+        .ok()
+        .and_then(|raw| family_normalize_base(&raw))
+        .unwrap_or_else(|| "https://api.github.com".to_string())
+}
+
+fn latest_release_url() -> String {
+    format!(
+        "{}/repos/ReSerendipity/DocScan-Swift/releases/latest",
+        family_api_base()
+    )
+}
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -108,6 +127,7 @@ fn validate_assets(version: &str, assets: &[UpdateAsset]) -> Result<()> {
     let wanted_setup = asset_name(version);
     let mut setup_count = 0usize;
     let mut sums_count = 0usize;
+    let mut signature_count = 0usize;
     let mut volume_numbers: Vec<(u32, &str)> = Vec::new();
     for asset in assets {
         if !asset.url.starts_with("https://") {
@@ -121,6 +141,8 @@ fn validate_assets(version: &str, assets: &[UpdateAsset]) -> Result<()> {
             setup_count += 1;
         } else if asset.name == SUMS_NAME {
             sums_count += 1;
+        } else if asset.name == SUMS_SIG_NAME {
+            signature_count += 1;
         } else if let Some(number) = volume_number(&asset.name) {
             volume_numbers.push((number, asset.name.as_str()));
         } else {
@@ -135,6 +157,11 @@ fn validate_assets(version: &str, assets: &[UpdateAsset]) -> Result<()> {
     if sums_count != 1 {
         return Err(anyhow!(
             "资产集必须且只能有唯一 {SUMS_NAME}（实际 {sums_count} 个）"
+        ));
+    }
+    if signature_count != 1 {
+        return Err(anyhow!(
+            "资产集必须且只能有唯一 {SUMS_SIG_NAME}（实际 {signature_count} 个）"
         ));
     }
     if volume_numbers.is_empty() {
@@ -159,6 +186,7 @@ fn resolve_assets(release: &GhRelease) -> Result<UpdateInfo> {
 
     let mut setup: Vec<UpdateAsset> = Vec::new();
     let mut sums: Vec<UpdateAsset> = Vec::new();
+    let mut signature: Vec<UpdateAsset> = Vec::new();
     let mut volumes: Vec<(u32, UpdateAsset)> = Vec::new();
     for asset in &release.assets {
         let entry = UpdateAsset {
@@ -172,6 +200,8 @@ fn resolve_assets(release: &GhRelease) -> Result<UpdateInfo> {
             volumes.push((number, entry));
         } else if asset.name == SUMS_NAME {
             sums.push(entry);
+        } else if asset.name == SUMS_SIG_NAME {
+            signature.push(entry);
         }
     }
 
@@ -180,6 +210,7 @@ fn resolve_assets(release: &GhRelease) -> Result<UpdateInfo> {
     assets.append(&mut setup);
     assets.extend(volumes.into_iter().map(|(_, asset)| asset));
     assets.append(&mut sums);
+    assets.append(&mut signature);
     validate_assets(&version, &assets)?;
 
     let total_bytes = assets.iter().map(|asset| asset.size).sum();
@@ -215,6 +246,54 @@ fn updates_root() -> PathBuf {
 /// 同一版本的资产必须全部落到同一个 `<root>\<version>` 目录（NSIS 只从 `$EXEDIR` 找分卷）。
 fn version_dir(root: &Path, version: &str) -> PathBuf {
     root.join(version)
+}
+
+/// FAM-13：安装前磁盘预检。Windows 直接问 kernel32，避免 PowerShell 启动开销。
+#[cfg(windows)]
+fn available_disk_bytes(path: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetDiskFreeSpaceExW(
+            lpDirectoryName: *const u16,
+            lpFreeBytesAvailableToCaller: *mut u64,
+            lpTotalNumberOfBytes: *mut u64,
+            lpTotalNumberOfFreeBytes: *mut u64,
+        ) -> i32;
+    }
+    let mut wide: Vec<u16> = path.as_os_str().encode_wide().collect();
+    wide.push(0);
+    let mut free = 0u64;
+    let ok = unsafe {
+        GetDiskFreeSpaceExW(
+            wide.as_ptr(),
+            &mut free,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    (ok != 0).then_some(free)
+}
+
+#[cfg(not(windows))]
+fn available_disk_bytes(_path: &Path) -> Option<u64> {
+    None
+}
+
+fn ensure_disk_space(path: &Path, required: u64) -> Result<()> {
+    let margin = 256 * 1024 * 1024;
+    let need = required.saturating_add(margin);
+    if let Some(free) = available_disk_bytes(path) {
+        if free < need {
+            return Err(anyhow!(
+                "磁盘空间不足：更新需要约 {:.1} MiB（含预留），{} 当前可用 {:.1} MiB",
+                need as f64 / 1_048_576.0,
+                path.display(),
+                free as f64 / 1_048_576.0
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// 下载中的临时文件：`<name>.part`，落盘成功后再原子改名到正式名。
@@ -273,25 +352,40 @@ fn parse_sums(text: &str) -> Result<BTreeMap<String, String>> {
 }
 
 /// 下载到 `<name>.part`，成功后改名正式名；curl 直写文件，2GB 分卷不进内存。
+/// FAM-13：已有 `.part` 且小于期望大小时用 `curl -C -` 续传；服务端不支持 Range 则退回整包重下。
 fn download_asset_curl(asset: &UpdateAsset, dir: &Path) -> Result<PathBuf> {
     let target = dir.join(&asset.name);
     let part = part_path(&target);
-    let _ = std::fs::remove_file(&part);
-    let part_arg = part.to_string_lossy().to_string();
-    if let Err(e) = curl_output(&[
-        "-fsSL",
-        "--connect-timeout",
-        "30",
-        "--retry",
-        "4",
-        "--retry-delay",
-        "5",
-        "-o",
-        &part_arg,
-        &asset.url,
-    ]) {
+    let existing = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
+    let can_resume = existing > 0 && (asset.size == 0 || existing < asset.size);
+    if !can_resume {
         let _ = std::fs::remove_file(&part);
-        return Err(e).with_context(|| format!("下载 {} 失败", asset.name));
+    }
+    let part_arg = part.to_string_lossy().to_string();
+    let run = |resume: bool| -> Result<()> {
+        let mut args = vec![
+            "-fsSL",
+            "--connect-timeout",
+            "30",
+            "--retry",
+            "4",
+            "--retry-delay",
+            "5",
+        ];
+        if resume {
+            args.extend(["-C", "-"]);
+        }
+        args.extend(["-o", part_arg.as_str(), asset.url.as_str()]);
+        curl_output(&args).map(|_| ())
+    };
+    if let Err(first) = run(can_resume) {
+        if can_resume {
+            let _ = std::fs::remove_file(&part);
+            run(false).with_context(|| format!("下载 {} 失败（续传回退整包）", asset.name))?;
+        } else {
+            let _ = std::fs::remove_file(&part);
+            return Err(first).with_context(|| format!("下载 {} 失败", asset.name));
+        }
     }
 
     let written = std::fs::metadata(&part)
@@ -321,7 +415,7 @@ fn finalize_download(part: &Path, target: &Path) -> Result<()> {
 /// `SHA256SUMS` 自身不在清单内，只作为校验依据，不参与逐文件比对。
 fn verify_downloads(dir: &Path, assets: &[UpdateAsset], sums: &BTreeMap<String, String>) -> Result<()> {
     for asset in assets {
-        if asset.name == SUMS_NAME {
+        if asset.name == SUMS_NAME || asset.name == SUMS_SIG_NAME {
             continue;
         }
         let expected = sums
@@ -349,9 +443,38 @@ fn verify_downloads(dir: &Path, assets: &[UpdateAsset], sums: &BTreeMap<String, 
     Ok(())
 }
 
+/// FAM-13：启动静默检查；`FAMILY_AUTO_CHECK_UPDATE=0/false/off/no` 可关。
+fn auto_check_enabled() -> bool {
+    !matches!(
+        std::env::var("FAMILY_AUTO_CHECK_UPDATE")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase()
+            .as_str(),
+        "0" | "false" | "off" | "no"
+    )
+}
+
+/// 启动时调用：失败只记日志，不打断主流程。
+pub fn auto_check(app: AppHandle) {
+    if !auto_check_enabled() {
+        log::info!("自动检查更新已关闭（FAMILY_AUTO_CHECK_UPDATE）");
+        return;
+    }
+    match check_update() {
+        Ok(Some(info)) => {
+            log::info!("发现新版本 v{}", info.version);
+            let _ = app.emit("update-available", &info);
+        }
+        Ok(None) => log::info!("启动自动检查：已是最新版本"),
+        Err(error) => log::warn!("启动自动检查失败（静默）: {error}"),
+    }
+}
+
 #[tauri::command]
 pub fn check_update() -> Result<Option<UpdateInfo>, String> {
-    let body = curl_output(&["-fsSL", "--max-time", "15", RELEASES_API])
+    let url = latest_release_url();
+    let body = curl_output(&["-fsSL", "--max-time", "15", &url])
         .map_err(|e| format!("检查更新失败：{e}"))?;
     let release: GhRelease =
         serde_json::from_slice(&body).map_err(|e| format!("Release JSON 解析失败：{e}"))?;
@@ -394,6 +517,7 @@ pub fn download_and_install(app: AppHandle, info: UpdateInfo) -> Result<(), Stri
     let dir = version_dir(&updates_root(), &info.version);
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("创建更新目录 {} 失败：{e}", dir.display()))?;
+    ensure_disk_space(&dir, info.total_bytes).map_err(|e| format!("{e:#}"))?;
 
     let total = info.assets.len();
     for (index, asset) in info.assets.iter().enumerate() {
@@ -411,6 +535,8 @@ pub fn download_and_install(app: AppHandle, info: UpdateInfo) -> Result<(), Stri
 
     let sums_text = std::fs::read_to_string(dir.join(SUMS_NAME))
         .map_err(|e| format!("读取 {SUMS_NAME} 失败：{e}"))?;
+    crate::family_update::verify_sums_signature(&dir, SUMS_NAME)
+        .map_err(|e| format!("发布清单验签失败：{e:#}"))?;
     let sums = parse_sums(&sums_text).map_err(|e| format!("{e}"))?;
     verify_downloads(&dir, &info.assets, &sums).map_err(|e| format!("{e:#}"))?;
 
@@ -421,8 +547,31 @@ pub fn download_and_install(app: AppHandle, info: UpdateInfo) -> Result<(), Stri
     );
 
     let setup = dir.join(asset_name(&info.version));
-    launch_installer(&setup).map_err(|e| format!("{e:#}"))?;
-    // 事件已发出、安装器已独立存活；将死的应用无法完成第 7 步，交给安装器。
+    let exe = std::env::current_exe().map_err(|e| format!("无法定位当前程序：{e}"))?;
+    let app_dir = exe
+        .parent()
+        .ok_or_else(|| "无法定位安装目录".to_string())?
+        .to_path_buf();
+    let port = app
+        .try_state::<std::sync::Arc<crate::StartupStore>>()
+        .and_then(|state| state.0.lock().ok().map(|guard| guard.port))
+        .unwrap_or(0);
+    let health = if port > 0 {
+        format!("http://127.0.0.1:{port}/api/health")
+    } else {
+        String::new()
+    };
+    let result_file = dir.join(format!("installer-result-{}.json", info.version));
+    crate::family_update::launch_update_helper(
+        &app_dir,
+        &setup,
+        &exe,
+        &info.version,
+        &health,
+        &result_file,
+    )
+    .map_err(|e| format!("{e:#}"))?;
+    // 事件已发出、助手已独立存活；将死的应用无法完成第 7 步，交给助手。
     std::process::exit(0);
 }
 
@@ -449,6 +598,7 @@ mod tests {
             asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 22),
             asset_json("DocScan-Swift-Data.7z.002", "https://x/002", 33),
             asset_json("SHA256SUMS", "https://x/sums", 44),
+            asset_json("SHA256SUMS.sig", "https://x/sums.sig", 45),
             asset_json("DocScan-Swift-Setup-v0.1.9.exe", "https://x/old", 55),
             asset_json("app-v0.2.0.zip", "https://x/zip", 66),
         ]
@@ -479,6 +629,7 @@ mod tests {
             https_asset("DocScan-Swift-Data.7z.002", 33),
             https_asset("DocScan-Swift-Data.7z.003", 44),
             https_asset("SHA256SUMS", 55),
+            https_asset("SHA256SUMS.sig", 56),
         ]
     }
 
@@ -502,6 +653,15 @@ mod tests {
     }
 
     #[test]
+    fn verifies_real_signature_when_fixture_present() {
+        let Ok(dir) = std::env::var("DOCSCAN_TEST_SIG_DIR") else {
+            return;
+        };
+        crate::family_update::verify_sums_signature(Path::new(&dir), SUMS_NAME)
+            .expect("真实签名应通过校验");
+    }
+
+    #[test]
     fn accepts_complete_asset_set_in_download_order() {
         let info = resolve_assets(&complete_release()).unwrap();
         let names: Vec<&str> = info.assets.iter().map(|a| a.name.as_str()).collect();
@@ -512,11 +672,12 @@ mod tests {
                 "DocScan-Swift-Data.7z.001",
                 "DocScan-Swift-Data.7z.002",
                 "SHA256SUMS",
+                "SHA256SUMS.sig",
             ]
         );
         assert_eq!(info.version, "0.2.0");
         assert_eq!(info.notes, "notes");
-        assert_eq!(info.total_bytes, 11 + 22 + 33 + 44);
+        assert_eq!(info.total_bytes, 11 + 22 + 33 + 44 + 45);
     }
 
     #[test]
@@ -587,6 +748,7 @@ mod tests {
             asset_json("DocScan-Swift-Setup-v0.2.0.exe", "https://x/setup", 1),
             asset_json("DocScan-Swift-Data.7z.002", "https://x/002", 1),
             asset_json("SHA256SUMS", "https://x/sums", 1),
+            asset_json("SHA256SUMS.sig", "https://x/sums.sig", 1),
         ]
         .join(",");
         let error = resolve_assets(&release_json(&assets, "v0.2.0")).unwrap_err();
@@ -600,6 +762,7 @@ mod tests {
             asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 1),
             asset_json("DocScan-Swift-Data.7z.003", "https://x/003", 1),
             asset_json("SHA256SUMS", "https://x/sums", 1),
+            asset_json("SHA256SUMS.sig", "https://x/sums.sig", 1),
         ]
         .join(",");
         let error = resolve_assets(&release_json(&assets, "v0.2.0")).unwrap_err();
@@ -619,11 +782,11 @@ mod tests {
 
     #[test]
     fn version_dir_groups_all_assets_under_version() {
-        let root = Path::new(r"C:\Users\demo\AppData\Local\DocScan-Swift\updates");
-        assert_eq!(
-            version_dir(root, "0.2.0"),
-            PathBuf::from(r"C:\Users\demo\AppData\Local\DocScan-Swift\updates\0.2.0")
-        );
+        // 合成根目录（含空格与层级），避免写死机器形态绝对路径。
+        let root = std::env::temp_dir()
+            .join("DocScan-Swift Synthetic")
+            .join("updates");
+        assert_eq!(version_dir(&root, "0.2.0"), root.join("0.2.0"));
     }
 
     #[test]
@@ -772,6 +935,30 @@ mod tests {
         ];
         let sums = parse_sums(&sums_text).unwrap();
         assert!(verify_downloads(&dir, &assets, &sums).is_ok());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn family_update_base_accepts_https_and_loopback_only() {
+        assert_eq!(
+            family_normalize_base(" https://mirror.example/family/ "),
+            Some("https://mirror.example/family".to_string())
+        );
+        assert_eq!(
+            family_normalize_base("http://[::1]:9003"),
+            Some("http://[::1]:9003".to_string())
+        );
+        assert!(family_normalize_base("http://evil.example").is_none());
+        assert!(family_normalize_base("https://x/../y").is_none());
+    }
+
+    #[test]
+    fn disk_space_precheck_rejects_impossible_request() {
+        let dir = std::env::temp_dir().join(format!("docscan-space-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(ensure_disk_space(&dir, 1).is_ok());
+        let error = ensure_disk_space(&dir, u64::MAX).unwrap_err().to_string();
+        assert!(error.contains("磁盘空间不足"), "{error}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

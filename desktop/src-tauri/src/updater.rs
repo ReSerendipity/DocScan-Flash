@@ -81,6 +81,7 @@ struct GhRelease {
 }
 
 /// 传给自写 NSIS 的静默安装 + 自动重启参数。
+#[allow(dead_code)]
 fn installer_args() -> Vec<&'static str> {
     vec!["/S", "/RELAUNCH"]
 }
@@ -487,6 +488,7 @@ pub fn check_update() -> Result<Option<UpdateInfo>, String> {
 }
 
 #[cfg(windows)]
+#[allow(dead_code)]
 fn launch_installer(exe: &Path) -> Result<()> {
     use std::os::windows::process::CommandExt;
     const DETACHED_PROCESS: u32 = 0x0000_0008;
@@ -500,6 +502,7 @@ fn launch_installer(exe: &Path) -> Result<()> {
 }
 
 #[cfg(not(windows))]
+#[allow(dead_code)]
 fn launch_installer(exe: &Path) -> Result<()> {
     let mut command = Command::new(exe);
     command.args(installer_args());

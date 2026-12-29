@@ -8,6 +8,7 @@
 不是云 OCR、通用聊天或网盘扫描工具。后端只监听 `127.0.0.1`，文档不会发送到第三方；LightOnOCR 适配层也只允许字面回环地址。
 
 > 治理规范：[ReSerendipity/.github/governance](https://github.com/ReSerendipity/.github/tree/main/governance)
+> 公开契约：[docs/agent-contract.md](docs/agent-contract.md) · 发版档案：[docs/RELEASE_PROFILE.md](docs/RELEASE_PROFILE.md)
 
 ## 当前验证状态
 

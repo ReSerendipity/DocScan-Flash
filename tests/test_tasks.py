@@ -10,10 +10,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from docscan_swift.adapters.base import Block, OCRResult
-from docscan_swift.adapters.lighton import LightOnAdapter
-from docscan_swift.errors import AdapterError, TaskStateError
-from docscan_swift.tasks import TERMINAL_STATUSES, TaskManager
+from docscan_flash.adapters.base import Block, OCRResult
+from docscan_flash.adapters.lighton import LightOnAdapter
+from docscan_flash.errors import AdapterError, TaskStateError
+from docscan_flash.tasks import TERMINAL_STATUSES, TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png, make_settings
 

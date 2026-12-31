@@ -1,12 +1,12 @@
 ﻿﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  DocScan-Swift 桌面版 staging 组装：只归档 git 跟踪代码 + 指定 runtime。
+  DocScan-Flash 桌面版 staging 组装：只归档 git 跟踪代码 + 指定 runtime。
 
 .DESCRIPTION
   产物布局（staging 根 = 安装根，壳按 <exe_dir>\app\scripts\desktop_launch.py 判定）：
     <StagingDir>\app\
-      docscan_swift\ docs\
+      docscan_flash\ docs\
       scripts\desktop_launch.py
       runtime\python.exe ...
       requirements.txt README.md LICENSE NOTICE pyproject.toml ...
@@ -75,13 +75,13 @@ if (-not $Root) { $Root = Split-Path -Parent $PSScriptRoot }
 $Root = (Resolve-Path -LiteralPath $Root).Path
 
 if (-not $Version) {
-    $match = [regex]::Match((Get-Content -LiteralPath (Join-Path $Root 'docscan_swift\__init__.py') -Raw -Encoding UTF8), '(?m)^__version__\s*=\s*"([^"]+)"')
-    if (-not $match.Success) { throw '无法从 docscan_swift/__init__.py 解析版本号' }
+    $match = [regex]::Match((Get-Content -LiteralPath (Join-Path $Root 'docscan_flash\__init__.py') -Raw -Encoding UTF8), '(?m)^__version__\s*=\s*"([^"]+)"')
+    if (-not $match.Success) { throw '无法从 docscan_flash/__init__.py 解析版本号' }
     $Version = $match.Groups[1].Value
 }
 
 Write-Host '=============================================='
-Write-Host " DocScan-Swift staging 组装 v$Version"
+Write-Host " DocScan-Flash staging 组装 v$Version"
 Write-Host " staging：$StagingDir"
 Write-Host '=============================================='
 
@@ -94,7 +94,7 @@ Write-Step '[归档] git archive（暂存区树，等价于待提交代码）'
 # 发版流程允许先构建后提交：先把归档路径加入索引，再用 write-tree 的树对象归档，
 # 保证 staging 内容与随后的一笔 DCO 提交完全一致（不依赖未提交工作树）。
 $archivePaths = @(
-    'docscan_swift',
+    'docscan_flash',
     'docs',
     'scripts/desktop_launch.py',
     'pyproject.toml',
@@ -119,10 +119,10 @@ Remove-Item -LiteralPath $tarPath -Force
 $launch = Join-Path $appDir 'scripts\desktop_launch.py'
 if (-not (Test-Path -LiteralPath $launch)) { throw 'staging 缺少 scripts/desktop_launch.py' }
 
-$stagedInit = Get-Content -LiteralPath (Join-Path $appDir 'docscan_swift\__init__.py') -Raw -Encoding UTF8
+$stagedInit = Get-Content -LiteralPath (Join-Path $appDir 'docscan_flash\__init__.py') -Raw -Encoding UTF8
 $match = [regex]::Match($stagedInit, '(?m)^__version__\s*=\s*"([^"]+)"')
 if (-not $match.Success -or $match.Groups[1].Value -ne $Version) {
-    throw "staging docscan_swift/__init__.py 版本与 $Version 不一致"
+    throw "staging docscan_flash/__init__.py 版本与 $Version 不一致"
 }
 $stagedGuide = Join-Path $appDir 'docs\MODEL_SETUP_GUIDE.md'
 if (-not (Test-Path -LiteralPath $stagedGuide)) { throw 'staging 缺少 docs/MODEL_SETUP_GUIDE.md' }
@@ -183,17 +183,17 @@ if ($pthOutsideRuntime.Count -gt 0) {
 Write-Host '    · 无权重文件、无数据目录、无字节码缓存'
 
 # ---------------------------------------------------------------- 统计 ----
-$codeStats = Get-TreeStats (Join-Path $appDir 'docscan_swift')
+$codeStats = Get-TreeStats (Join-Path $appDir 'docscan_flash')
 $allStats = Get-TreeStats $appDir
 Write-Host ''
 Write-Host ("[统计] app 合计 {0} 文件 / {1}" -f $allStats.Files, (Format-Size $allStats.Bytes))
-Write-Host ("       其中 docscan_swift/ {0} 文件 / {1}" -f $codeStats.Files, (Format-Size $codeStats.Bytes))
+Write-Host ("       其中 docscan_flash/ {0} 文件 / {1}" -f $codeStats.Files, (Format-Size $codeStats.Bytes))
 
 # ------------------------------------------------------------ manifest ----
 $gitHead = (& git -C $Root rev-parse HEAD).Trim()
 $manifest = [pscustomobject]@{
     schema         = 1
-    product        = 'DocScan-Swift-Desktop'
+    product        = 'DocScan-Flash-Desktop'
     app_version    = $Version
     git_head       = $gitHead
     arch           = 'win-x64'
@@ -202,7 +202,7 @@ $manifest = [pscustomobject]@{
     app_files      = $allStats.Files
     app_bytes      = $allStats.Bytes
     runtime_source = if ($SkipRuntime) { '(skipped)' } else { $RuntimeDir }
-    weights_policy = 'PaddleOCR-VL-1.6 与 PP-DocLayoutV2 不入包；安装后 DOCSCAN_MODELS_DIR 指向 %LOCALAPPDATA%\\DocScan-Swift\\models'
+    weights_policy = 'PaddleOCR-VL-1.6 与 PP-DocLayoutV2 不入包；安装后 DOCSCAN_MODELS_DIR 指向 %LOCALAPPDATA%\\DocScan-Flash\\models'
 }
 [System.IO.File]::WriteAllText((Join-Path $StagingDir 'staging-manifest.json'), ($manifest | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
 

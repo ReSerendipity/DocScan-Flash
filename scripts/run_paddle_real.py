@@ -180,7 +180,7 @@ def main() -> int:
     sampler.start()
 
     metrics: dict[str, Any] = {
-        "project": "DocScan-Swift",
+        "project": "DocScan-Flash",
         "round": "R2",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "python": sys.version.split()[0],

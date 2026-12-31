@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DocScan-Swift 统一命令行入口。
+"""DocScan-Flash 统一命令行入口。
 
 用法（全局开关可出现在任意位置）::
 
@@ -26,14 +26,14 @@ _ROOT = str(Path(__file__).resolve().parent.parent)
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from docscan_swift.cli_output import (  # noqa: E402
+from docscan_flash.cli_output import (  # noqa: E402
     EXIT_USAGE_ERROR,
     Result,
     begin_json_mode,
     emit,
     end_json_mode,
 )
-from docscan_swift.family_cli import handle_meta_command  # noqa: E402
+from docscan_flash.family_cli import handle_meta_command  # noqa: E402
 
 _GLOBAL_VALUE_FLAGS = {"--server", "--data-dir"}
 _GLOBAL_BOOL_FLAGS = {"--json", "--no-remote", "--verbose"}
@@ -69,7 +69,7 @@ def _extract_global_args(raw: list[str]) -> tuple[list[str], dict[str, Any]]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="docscan",
-        description="DocScan-Swift CLI：本地 OCR 与文档解析（全局开关：--json/--server/--data-dir/--no-remote）",
+        description="DocScan-Flash CLI：本地 OCR 与文档解析（全局开关：--json/--server/--data-dir/--no-remote）",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -171,8 +171,8 @@ def _remote_result(
     """远端优先；发现失败或契约不符返回 None，由调用方回落直调。"""
     if global_args.get("--no-remote"):
         return None
-    from docscan_swift.cli_remote import RemoteUnavailable
-    from docscan_swift.cli_service import discover_server_url
+    from docscan_flash.cli_remote import RemoteUnavailable
+    from docscan_flash.cli_service import discover_server_url
 
     base = discover_server_url(explicit=global_args.get("--server"))
     if base is None:
@@ -191,8 +191,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
     label = f"{command} {action}".strip()
 
     if command == "inspect":
-        from docscan_swift.cli_remote import inspect as remote_inspect
-        from docscan_swift.cli_service import inspect_file, require_path
+        from docscan_flash.cli_remote import inspect as remote_inspect
+        from docscan_flash.cli_service import inspect_file, require_path
 
         remote = _remote_result(
             global_args, label, lambda base: remote_inspect(base, require_path(args.file, "输入文件"))
@@ -202,17 +202,17 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(inspect_file(args.file), command=label)
 
     if command == "models" and action == "list":
-        from docscan_swift.cli_service import models_list
+        from docscan_flash.cli_service import models_list
 
         return Result.success_result(models_list(), command=label)
 
     if command == "system" and action == "config":
-        from docscan_swift.cli_service import system_config
+        from docscan_flash.cli_service import system_config
 
         return Result.success_result(system_config(), command=label)
 
     if command == "system" and action == "health":
-        from docscan_swift.cli_service import system_health
+        from docscan_flash.cli_service import system_health
 
         return Result.success_result(
             system_health(explicit=global_args.get("--server"), no_remote=bool(global_args.get("--no-remote"))),
@@ -220,12 +220,12 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         )
 
     if command == "system" and action == "gpu":
-        from docscan_swift.cli_service import system_gpu
+        from docscan_flash.cli_service import system_gpu
 
         return Result.success_result(system_gpu(), command=label)
 
     if command == "serve":
-        from docscan_swift.cli_service import serve
+        from docscan_flash.cli_service import serve
 
         return Result.success_result(
             serve(
@@ -237,12 +237,12 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         )
 
     if command == "tasks" and action == "_worker":
-        from docscan_swift.cli_service import worker_from_request
+        from docscan_flash.cli_service import worker_from_request
 
         return Result.success_result(worker_from_request(args.request), command=label)
 
     if command == "tasks" and action == "submit":
-        from docscan_swift.cli_service import submit_task_async, submit_task_sync
+        from docscan_flash.cli_service import submit_task_async, submit_task_sync
 
         params = {
             "file": args.file,
@@ -255,7 +255,7 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
             "output_dir": args.output_dir,
             "allow_fallback": args.allow_fallback,
         }
-        from docscan_swift.cli_service import remote_submit
+        from docscan_flash.cli_service import remote_submit
 
         remote = _remote_result(global_args, label, lambda base: remote_submit(base, params))
         if remote is not None:
@@ -264,8 +264,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(data, command=label)
 
     if command == "tasks" and action == "get":
-        from docscan_swift.cli_remote import tasks_get
-        from docscan_swift.cli_service import load_task_view
+        from docscan_flash.cli_remote import tasks_get
+        from docscan_flash.cli_service import load_task_view
 
         remote = _remote_result(global_args, label, lambda base: tasks_get(base, args.task_id))
         if remote is not None:
@@ -273,8 +273,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(load_task_view(args.task_id), command=label)
 
     if command == "tasks" and action == "list":
-        from docscan_swift.cli_remote import tasks_list as remote_list
-        from docscan_swift.cli_service import tasks_list
+        from docscan_flash.cli_remote import tasks_list as remote_list
+        from docscan_flash.cli_service import tasks_list
 
         remote = _remote_result(global_args, label, lambda base: remote_list(base))
         if remote is not None:
@@ -282,8 +282,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(tasks_list(args.limit), command=label)
 
     if command == "tasks" and action == "cancel":
-        from docscan_swift.cli_remote import tasks_cancel
-        from docscan_swift.cli_service import tasks_cancel as local_cancel
+        from docscan_flash.cli_remote import tasks_cancel
+        from docscan_flash.cli_service import tasks_cancel as local_cancel
 
         remote = _remote_result(global_args, label, lambda base: tasks_cancel(base, args.task_id))
         if remote is not None:
@@ -291,8 +291,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(local_cancel(args.task_id), command=label)
 
     if command == "tasks" and action == "retry":
-        from docscan_swift.cli_remote import tasks_retry
-        from docscan_swift.cli_service import tasks_retry as local_retry
+        from docscan_flash.cli_remote import tasks_retry
+        from docscan_flash.cli_service import tasks_retry as local_retry
 
         remote = _remote_result(global_args, label, lambda base: tasks_retry(base, args.task_id))
         if remote is not None:
@@ -300,8 +300,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         return Result.success_result(local_retry(args.task_id), command=label)
 
     if command == "pages" and action == "image":
-        from docscan_swift.cli_remote import page_image
-        from docscan_swift.cli_service import export_artifact, save_remote_artifact
+        from docscan_flash.cli_remote import page_image
+        from docscan_flash.cli_service import export_artifact, save_remote_artifact
 
         def _remote_page(base: str):
             content, _content_type = page_image(base, args.task_id, args.page_index)
@@ -320,8 +320,8 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         )
 
     if command == "download":
-        from docscan_swift.cli_remote import download as remote_download
-        from docscan_swift.cli_service import export_artifact, save_remote_artifact
+        from docscan_flash.cli_remote import download as remote_download
+        from docscan_flash.cli_service import export_artifact, save_remote_artifact
 
         def _remote_download(base: str):
             content, _content_type = remote_download(base, args.task_id, args.output_format)
@@ -338,28 +338,28 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         )
 
     if command == "models" and action == "show":
-        from docscan_swift.cli_service import models_show
+        from docscan_flash.cli_service import models_show
 
         return Result.success_result(models_show(args.model_id), command=label)
 
     if command == "model" and action == "status":
-        from docscan_swift.cli_service import model_status
+        from docscan_flash.cli_service import model_status
 
         return Result.success_result(model_status(), command=label)
 
     if command == "model" and action == "load":
-        from docscan_swift.cli_service import model_load
+        from docscan_flash.cli_service import model_load
 
         return Result.success_result(model_load(args.model_id), command=label)
 
     if command == "engines" and action == "list":
-        from docscan_swift.cli_service import engines_list
+        from docscan_flash.cli_service import engines_list
 
         return Result.success_result(engines_list(), command=label)
 
     if command == "batch" and action == "run":
-        from docscan_swift.batch import run_batch
-        from docscan_swift.models import load_manifest
+        from docscan_flash.batch import run_batch
+        from docscan_flash.models import load_manifest
 
         if args.dpi is not None and not 72 <= args.dpi <= 300:
             raise ValueError("--dpi 必须在 72 到 300 之间")
@@ -386,7 +386,7 @@ def _dispatch(args: argparse.Namespace, global_args: dict[str, Any], as_json: bo
         )
 
     if command == "batch" and action == "resume":
-        from docscan_swift.cli_service import batch_resume, remote_batch_resume
+        from docscan_flash.cli_service import batch_resume, remote_batch_resume
 
         remote = _remote_result(
             global_args, label, lambda base: remote_batch_resume(base, args.limit)
@@ -439,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"未知对象 {exc}；请用 --help 查看可选值", "USAGE_ERROR", command=args.command
             )
         except Exception as exc:  # noqa: BLE001 - CLI 顶层统一收口，DocScanError 单独映射
-            from docscan_swift.errors import DocScanError
+            from docscan_flash.errors import DocScanError
 
             if isinstance(exc, DocScanError):
                 result = Result.failure(

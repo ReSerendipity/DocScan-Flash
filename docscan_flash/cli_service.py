@@ -23,12 +23,12 @@ import uvicorn
 
 from family_core.remote import RemoteUnavailable, request_json
 
-from docscan_swift.adapters import LightOnAdapter, PaddleAdapter
-from docscan_swift.config import Settings
-from docscan_swift.documents import inspect_document, sniff_media_type
-from docscan_swift.errors import ModelNotReadyError, TaskNotFoundError, TaskStateError
-from docscan_swift.models import get_model, load_manifest
-from docscan_swift.portfile import clear_port, read_port, write_port
+from docscan_flash.adapters import LightOnAdapter, PaddleAdapter
+from docscan_flash.config import Settings
+from docscan_flash.documents import inspect_document, sniff_media_type
+from docscan_flash.errors import ModelNotReadyError, TaskNotFoundError, TaskStateError
+from docscan_flash.models import get_model, load_manifest
+from docscan_flash.portfile import clear_port, read_port, write_port
 
 TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "CANCELLED", "NOT_READY"}
 _MEDIA_EXTENSIONS = {"image/png": ".png", "image/jpeg": ".jpg", "application/pdf": ".pdf"}
@@ -182,7 +182,7 @@ def tasks_cancel(task_id: str, settings: Settings | None = None) -> dict[str, An
 
 
 def tasks_retry(task_id: str, settings: Settings | None = None) -> dict[str, Any]:
-    from docscan_swift.tasks import TaskManager
+    from docscan_flash.tasks import TaskManager
 
     settings = settings or get_settings()
     view = load_task_view(task_id, settings)
@@ -287,7 +287,7 @@ def submit_task_sync(
     *,
     on_created: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
-    from docscan_swift.tasks import TaskManager
+    from docscan_flash.tasks import TaskManager
 
     settings = settings or get_settings()
     _validate_submit_params(params)
@@ -520,7 +520,7 @@ def save_remote_artifact(
 
 def remote_submit(base_url: str, params: dict[str, Any], settings: Settings | None = None) -> dict[str, Any]:
     """通过常驻服务提交任务；下载端点返回二进制，按固定 output/ 落盘。"""
-    from docscan_swift import cli_remote
+    from docscan_flash import cli_remote
 
     settings = settings or get_settings()
     _validate_submit_params(params)
@@ -562,7 +562,7 @@ def remote_submit(base_url: str, params: dict[str, Any], settings: Settings | No
 
 
 def remote_batch_resume(base_url: str, limit: int = 10) -> dict[str, Any]:
-    from docscan_swift import cli_remote
+    from docscan_flash import cli_remote
 
     payload = cli_remote.tasks_list(base_url)
     views: list[dict[str, Any]] = payload.get("tasks", [])
@@ -656,7 +656,7 @@ def serve(
     *,
     write_port_file: bool = True,
 ) -> dict[str, Any]:
-    from docscan_swift.api import create_app
+    from docscan_flash.api import create_app
 
     settings = settings or get_settings()
     if port is not None:

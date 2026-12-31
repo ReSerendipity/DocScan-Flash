@@ -1,4 +1,4 @@
-/* DocScan-Swift 桌面壳桥接。
+/* DocScan-Flash 桌面壳桥接。
  * - Tauri 环境：复用 withGlobalTauri 暴露的 window.__TAURI__（core.invoke / event.listen）。
  * - 浏览器直开：全部降级为 no-op，加载页显示「请通过桌面应用启动」。
  * - 后端页面（http://127.0.0.1:<port>/）：模型未就绪时注入右下角 NOT_READY 提示条与放置指南入口。

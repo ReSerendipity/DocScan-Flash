@@ -1,4 +1,4 @@
-"""DocScan-Swift 浏览器真实链路验收脚本。
+"""DocScan-Flash 浏览器真实链路验收脚本。
 
 阶段 A（--prepare-only）只验证 NOT_READY 页面语义、文件选择与页数预览，不触发 OCR；
 输入支持 PNG / JPEG / PDF（PDF 必须提供 --expected-pages）。
@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-PROJECT = "DocScan-Swift"
+PROJECT = "DocScan-Flash"
 DEFAULT_PORT = 8874
 VIEWPORT = {"width": 1440, "height": 1000}
 MODEL_ID = "complex"
@@ -37,7 +37,7 @@ def sha256_file(path: Path) -> str:
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="DocScan-Swift 浏览器验收（--prepare-only 只验证 NOT_READY 语义）"
+        description="DocScan-Flash 浏览器验收（--prepare-only 只验证 NOT_READY 语义）"
     )
     parser.add_argument("--base-url", default=f"http://127.0.0.1:{DEFAULT_PORT}")
     parser.add_argument("--input", default="results/real-20261125-110004/input.png")

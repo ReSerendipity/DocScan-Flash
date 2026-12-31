@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from docscan_swift.adapters.base import OCRResult
-from docscan_swift.tasks import TaskManager
+from docscan_flash.adapters.base import OCRResult
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_pdf, make_settings
 

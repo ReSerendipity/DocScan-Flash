@@ -837,7 +837,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "docscan-swift-desktop"
+name = "docscan-flash-desktop"
 version = "0.1.0"
 dependencies = [
  "anyhow",

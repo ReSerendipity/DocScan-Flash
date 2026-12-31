@@ -1,4 +1,4 @@
-"""FAM-09：DocScan-Swift 许可状态/接受/历史契约。"""
+"""FAM-09：DocScan-Flash 许可状态/接受/历史契约。"""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from docscan_swift.family_licensing import register_license_routes
+from docscan_flash.family_licensing import register_license_routes
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +21,7 @@ def _client(tmp_path):
 def test_license_status_requires_first_acceptance(tmp_path):
     status = _client(tmp_path).get("/api/license/status").json()
     assert status["available"] is True
-    assert status["product"]["id"] == "docscan-swift"
+    assert status["product"]["id"] == "docscan-flash"
     assert status["needs_acceptance"] is True
 
 

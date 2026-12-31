@@ -6,11 +6,11 @@ import json
 import logging
 from pathlib import Path
 
-from docscan_swift import cli_service
-from docscan_swift.adapters.base import OCRResult
-from docscan_swift.cli import main
-from docscan_swift.cli_output import EXIT_USAGE_ERROR
-from docscan_swift.errors import AdapterError
+from docscan_flash import cli_service
+from docscan_flash.adapters.base import OCRResult
+from docscan_flash.cli import main
+from docscan_flash.cli_output import EXIT_USAGE_ERROR
+from docscan_flash.errors import AdapterError
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png
 

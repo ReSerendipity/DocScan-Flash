@@ -16,23 +16,23 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from docscan_swift import __version__
-from docscan_swift.adapters import LightOnAdapter, PaddleAdapter
-from docscan_swift.config import ROOT, Settings
-from docscan_swift.documents import (
+from docscan_flash import __version__
+from docscan_flash.adapters import LightOnAdapter, PaddleAdapter
+from docscan_flash.config import ROOT, Settings
+from docscan_flash.documents import (
     inspect_document_path,
     sniff_media_type_path,
 )
-from docscan_swift.errors import (
+from docscan_flash.errors import (
     DocScanError,
     DocumentTooLargeError,
     InvalidFileError,
     InvalidRequestError,
 )
-from docscan_swift.family_health import install_healthz
-from docscan_swift.family_security import install_local_security
-from docscan_swift.models import get_model, load_manifest
-from docscan_swift.tasks import TaskManager
+from docscan_flash.family_health import install_healthz
+from docscan_flash.family_security import install_local_security
+from docscan_flash.models import get_model, load_manifest
+from docscan_flash.tasks import TaskManager
 
 UPLOAD_CHUNK_BYTES = 1024 * 1024
 
@@ -82,10 +82,10 @@ def create_app(settings: Settings | None = None, manager: TaskManager | None = N
         manager.shutdown()
         io_executor.shutdown(wait=False, cancel_futures=True)
 
-    app = FastAPI(title="DocScan-Swift", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="DocScan-Flash", version=__version__, lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "::1"])
     install_local_security(app)
-    install_healthz(app, "DocScan-Swift", __version__, model_state="see /api/health")
+    install_healthz(app, "DocScan-Flash", __version__, model_state="see /api/health")
     app.state.settings = settings
     app.state.task_manager = manager
 
@@ -244,11 +244,11 @@ def create_app(settings: Settings | None = None, manager: TaskManager | None = N
 
     @app.get("/")
     async def index():
-        return FileResponse(ROOT / "docscan_swift" / "web" / "index.html")
+        return FileResponse(ROOT / "docscan_flash" / "web" / "index.html")
 
-    app.mount("/static", StaticFiles(directory=ROOT / "docscan_swift" / "web"), name="static")
+    app.mount("/static", StaticFiles(directory=ROOT / "docscan_flash" / "web"), name="static")
     try:
-        from docscan_swift.family_licensing import register_license_routes
+        from docscan_flash.family_licensing import register_license_routes
 
         register_license_routes(app, ROOT, ROOT / "data" / "licenses")
     except Exception:  # noqa: BLE001 - 许可页缺失不得阻断主应用

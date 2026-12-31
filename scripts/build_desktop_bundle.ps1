@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  DocScan-Swift 桌面版完整构建：runtime → staging → 冒烟 → 数据分卷 → NSIS → SHA256SUMS。
+  DocScan-Flash 桌面版完整构建：runtime → staging → 冒烟 → 数据分卷 → NSIS → SHA256SUMS。
 
 .DESCRIPTION
   所有 target/staging/分卷/临时解包落构建根（默认 <仓库根>\build，可用 -BuildRoot 覆盖）：
@@ -120,8 +120,8 @@ if (-not $Version -and (Test-Path -LiteralPath (Join-Path $Root 'version.json'))
     $Version = (Get-Content -LiteralPath (Join-Path $Root 'version.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
 }
 if (-not $Version) {
-    $match = [regex]::Match((Get-Content -LiteralPath (Join-Path $Root 'docscan_swift\__init__.py') -Raw -Encoding UTF8), '(?m)^__version__\s*=\s*"([^"]+)"')
-    if (-not $match.Success) { throw '无法从 docscan_swift/__init__.py 解析版本号' }
+    $match = [regex]::Match((Get-Content -LiteralPath (Join-Path $Root 'docscan_flash\__init__.py') -Raw -Encoding UTF8), '(?m)^__version__\s*=\s*"([^"]+)"')
+    if (-not $match.Success) { throw '无法从 docscan_flash/__init__.py 解析版本号' }
     $Version = $match.Groups[1].Value
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "版本号必须是三段数字：$Version" }
@@ -146,7 +146,7 @@ $env:PYTHONNOUSERSITE = '1'
 $env:PYTHONUNBUFFERED = '1'
 
 Write-Host '=============================================='
-Write-Host " DocScan-Swift 桌面版构建 v$Version"
+Write-Host " DocScan-Flash 桌面版构建 v$Version"
 Write-Host " 仓库：$Root"
 Write-Host " 构建根：$BuildRoot"
 Write-Host '=============================================='
@@ -230,7 +230,7 @@ if ($SkipCargoGates) {
     if ($r.Code -ne 0) { throw ("cargo build --release 失败（$($r.Code)），日志：$logDir\cargo-build.log`n" + (($r.Output | Select-Object -Last 15) -join "`n")) }
 }
 
-$shellExe = Join-Path $targetDir 'release\DocScan-Swift.exe'
+$shellExe = Join-Path $targetDir 'release\DocScan-Flash.exe'
 if (-not (Test-Path -LiteralPath $shellExe)) { throw "找不到壳产物：$shellExe" }
 $shellVersion = Get-ShellVersion $shellExe
 if ($shellVersion -ne $Version) { throw "壳 ProductVersion=$shellVersion 与主仓 $Version 不一致" }
@@ -241,8 +241,8 @@ Write-Step '[组装] staging（代码 + runtime）'
 & (Join-Path $PSScriptRoot 'assemble_desktop_staging.ps1') `
     -StagingDir $stagingDir -Version $Version -Root $Root -RuntimeDir $runtimeDir
 if ($LASTEXITCODE -ne 0) { throw "assemble_desktop_staging.ps1 失败（$LASTEXITCODE）" }
-Copy-Item -LiteralPath $shellExe -Destination (Join-Path $stagingDir 'DocScan-Swift.exe') -Force
-$stagedShell = Join-Path $stagingDir 'DocScan-Swift.exe'
+Copy-Item -LiteralPath $shellExe -Destination (Join-Path $stagingDir 'DocScan-Flash.exe') -Force
+$stagedShell = Join-Path $stagingDir 'DocScan-Flash.exe'
 if ((Get-ShellVersion $stagedShell) -ne $Version) { throw 'staging 壳 ProductVersion 不一致' }
 $stagingStats = Get-TreeStats $stagingDir
 Write-Host ("    · staging {0} 文件 / {1}" -f $stagingStats.Files, (Format-Size $stagingStats.Bytes))
@@ -261,7 +261,7 @@ if ($SkipSmoke) {
     $env:DOCSCAN_DATA_DIR = Join-Path $smokeDir 'data'
     $env:DOCSCAN_STARTUP_TIMEOUT_SECS = '150'
 
-    $shellLog = Join-Path $smokeDir 'logs\docscan-swift-shell.log'
+    $shellLog = Join-Path $smokeDir 'logs\docscan-flash-shell.log'
     $env:PYTHONDONTWRITEBYTECODE = '1'
     $process = Start-Process -FilePath $stagedShell -WorkingDirectory $stagingDir -PassThru
     $deadline = (Get-Date).AddSeconds(150)
@@ -313,7 +313,7 @@ if ($SkipSmoke) {
     $orphans = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.CommandLine -like "*$stagingDir*desktop_launch.py*" })
     if ($orphans.Count -gt 0) { throw "退出后仍有 $($orphans.Count) 个孤儿 python 进程" }
-    $exitLog = Select-String -LiteralPath $shellLog -Pattern 'Python 进程树已停止|DocScan-Swift 壳已退出' -Encoding UTF8 -ErrorAction SilentlyContinue
+    $exitLog = Select-String -LiteralPath $shellLog -Pattern 'Python 进程树已停止|DocScan-Flash 壳已退出' -Encoding UTF8 -ErrorAction SilentlyContinue
     if (-not $exitLog) { Write-Warning '壳日志未出现退出清理锚点（可能被强制终止）' }
     Write-Host '    · 退出后无孤儿 python 进程'
     Remove-Item Env:DOCSCAN_LOG_DIR, Env:DOCSCAN_MODELS_DIR, Env:DOCSCAN_DATA_DIR, Env:DOCSCAN_STARTUP_TIMEOUT_SECS, Env:PYTHONDONTWRITEBYTECODE -ErrorAction SilentlyContinue
@@ -342,10 +342,10 @@ if (-not $sevenZip) { throw '未找到 7z.exe' }
 $maxBytes = Convert-ToBytes $MaxPartBytes
 if ($maxBytes -gt 1900MB) { throw "单卷上限不得超过 1900MB（当前 $MaxPartBytes）" }
 
-$archiveBase = Join-Path $distDir 'DocScan-Swift-Data.7z'
-$stale = @(Get-ChildItem -LiteralPath $distDir -Filter 'DocScan-Swift-Data.7z.*' -File -ErrorAction SilentlyContinue)
+$archiveBase = Join-Path $distDir 'DocScan-Flash-Data.7z'
+$stale = @(Get-ChildItem -LiteralPath $distDir -Filter 'DocScan-Flash-Data.7z.*' -File -ErrorAction SilentlyContinue)
 foreach ($f in $stale) { Remove-Item -LiteralPath $f.FullName -Force }
-Remove-Item -LiteralPath (Join-Path $distDir "DocScan-Swift-Setup-v$Version.exe") -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $distDir "DocScan-Flash-Setup-v$Version.exe") -Force -ErrorAction SilentlyContinue
 Push-Location $stagingDir
 try {
     $r = Invoke-NativeSoft $sevenZip @('a', '-t7z', "-mx=$Level", "-v${maxBytes}b", $archiveBase, 'app', '-bso0', '-bsp0')
@@ -353,7 +353,7 @@ try {
 } finally {
     Pop-Location
 }
-$volumes = @(Get-ChildItem -LiteralPath $distDir -Filter 'DocScan-Swift-Data.7z.*' -File | Sort-Object Name)
+$volumes = @(Get-ChildItem -LiteralPath $distDir -Filter 'DocScan-Flash-Data.7z.*' -File | Sort-Object Name)
 if ($volumes.Count -eq 0) { throw '未生成任何数据分卷' }
 $firstVolume = $volumes[0].FullName
 $r = Invoke-NativeSoft $sevenZip @('t', $firstVolume, '-bso0', '-bsp0')
@@ -373,7 +373,7 @@ if ($weightHits.Count -gt 0) { throw "数据卷含权重文件 $($weightHits.Cou
 Write-Host '    · 数据卷无 __pycache__/*.pyc、无权重文件'
 
 # ------------------------------------------------------------ NSIS ----
-$setupExe = Join-Path $distDir "DocScan-Swift-Setup-v$Version.exe"
+$setupExe = Join-Path $distDir "DocScan-Flash-Setup-v$Version.exe"
 if ($SkipInstaller) {
     Write-Warning '跳过 NSIS 安装器（-SkipInstaller）'
 } else {

@@ -20,7 +20,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from docscan_swift import __version__
+from docscan_flash import __version__
 
 
 class RemoteUnavailable(RuntimeError):

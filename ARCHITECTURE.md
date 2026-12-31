@@ -1,4 +1,4 @@
-# 架构 — DocScan-Swift
+# 架构 — DocScan-Flash
 
 > 台账：`delivery=tool`、`lifecycle=active`（`governance/desired-state.json`）。
 
@@ -11,18 +11,18 @@
 ```text
 desktop/src-tauri（窗口、端口、Python 进程、更新）
   → scripts/desktop_launch.py
-  → docscan_swift/__main__.py 或 docscan_swift/cli.py
-  → docscan_swift/api.py / cli_service.py / cli_remote.py / batch.py
-  → docscan_swift/tasks.py、documents.py、outputs.py
-  → docscan_swift/adapters/{paddle,lighton}.py
+  → docscan_flash/__main__.py 或 docscan_flash/cli.py
+  → docscan_flash/api.py / cli_service.py / cli_remote.py / batch.py
+  → docscan_flash/tasks.py、documents.py、outputs.py
+  → docscan_flash/adapters/{paddle,lighton}.py
   → 本地 PaddleOCR 运行时或显式配置的 LightOnOCR 回环服务
 ```
 
 | 组件 | 目录/入口 | 职责 | 入库 |
 |---|---|---|---|
-| 领域与服务 | `docscan_swift/` | 配置、文档渲染、任务、输出、模型清单和回环 HTTP API | 是 |
-| Web 工作台 | `docscan_swift/web/` | 无构建步骤的原生 JS/CSS 页面 | 是 |
-| CLI 与批处理 | `docscan_swift/cli.py`、`batch.py`、`cli_remote.py` | 命令契约、常驻服务复用、持久批量清单与续跑 | 是 |
+| 领域与服务 | `docscan_flash/` | 配置、文档渲染、任务、输出、模型清单和回环 HTTP API | 是 |
+| Web 工作台 | `docscan_flash/web/` | 无构建步骤的原生 JS/CSS 页面 | 是 |
+| CLI 与批处理 | `docscan_flash/cli.py`、`batch.py`、`cli_remote.py` | 命令契约、常驻服务复用、持久批量清单与续跑 | 是 |
 | 桌面壳 | `desktop/src-tauri/`、`desktop/src/` | 进程生命周期、端口、窗口、更新与系统集成，不实现 OCR | 是 |
 | 打包/验收 | `scripts/`、`scripts/installer/` | staging、NSIS、真实模型与浏览器验收 | 是；本机模型/产物否 |
 | 模型与运行数据 | `models/`、`data/`、`output/`、`results/` | 权重、任务元数据、页面和结果 | 否 |
@@ -55,8 +55,8 @@ desktop/src-tauri（窗口、端口、Python 进程、更新）
 
 | 改什么 | 必须同步 | 由谁校验 |
 |---|---|---|
-| 模型 id、目录或许可 | `docscan_swift/models.json`、`config.py`、`docs/MODELS.md`、相关适配器测试 | 维护者；真实权重另做显式验收 |
+| 模型 id、目录或许可 | `docscan_flash/models.json`、`config.py`、`docs/MODELS.md`、相关适配器测试 | 维护者；真实权重另做显式验收 |
 | JSON/Markdown schema、页码或表格归一化 | `outputs.py`、`documents.py`、`docs/IO_CONTRACT.md`、`tests/test_outputs.py` 及 API/CLI 测试 | 维护者 |
 | 任务状态、取消、重试、批量续跑 | `tasks.py`、`batch.py`、CLI/API 契约与持久清单测试 | 维护者 |
-| 桌面版本、入口或端口 | `docscan_swift/__init__.py`、`desktop/package.json`、`tauri.conf.json`、`Cargo.toml`、NSIS 与 `tests/test_desktop_version.py` | 维护者；安装/ relaunch 另跑对应验收 |
+| 桌面版本、入口或端口 | `docscan_flash/__init__.py`、`desktop/package.json`、`tauri.conf.json`、`Cargo.toml`、NSIS 与 `tests/test_desktop_version.py` | 维护者；安装/ relaunch 另跑对应验收 |
 | 第三方通知位置 | `docs/THIRD_PARTY_NOTICES.md`、README、`scripts/assemble_desktop_staging.ps1` 的归档路径 | 维护者 |

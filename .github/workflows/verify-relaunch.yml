@@ -2,7 +2,7 @@ name: Verify Auto-Relaunch
 
 # 自更新第 7 步端到端验收：在 GitHub runner 上真跑 NSIS /S /RELAUNCH。
 # runner 从 Release 取完整资产集（Setup + Data 全部分卷 + SHA256SUMS）：
-# 安装器只从 $EXEDIR 读取 DocScan-Swift-Data.7z.001..NNN，缺卷会 Abort，
+# 安装器只从 $EXEDIR 读取 DocScan-Flash-Data.7z.001..NNN，缺卷会 Abort，
 # 所以必须先落齐全部资产并逐文件校验 SHA256，再执行静默安装。
 # 新 workflow push 后约 20 秒才可被 gh workflow run 索引。
 
@@ -43,26 +43,26 @@ jobs:
           $ver = "${{ steps.target.outputs.version }}"
           New-Item -ItemType Directory -Path 'dist/verify' -Force | Out-Null
           gh release download "${{ steps.target.outputs.tag }}" --repo "${{ github.repository }}" `
-            --pattern "DocScan-Swift-Setup-v$ver.exe" `
-            --pattern "DocScan-Swift-Data.7z.*" `
+            --pattern "DocScan-Flash-Setup-v$ver.exe" `
+            --pattern "DocScan-Flash-Data.7z.*" `
             --pattern "SHA256SUMS" --dir 'dist/verify' --clobber
           if ($LASTEXITCODE -ne 0) { throw "下载完整资产集失败" }
 
-          $exe = "dist/verify/DocScan-Swift-Setup-v$ver.exe"
+          $exe = "dist/verify/DocScan-Flash-Setup-v$ver.exe"
           if (-not (Test-Path -LiteralPath $exe)) { throw "未见安装包: $exe" }
           if (-not (Test-Path -LiteralPath 'dist/verify/SHA256SUMS')) { throw "未见 SHA256SUMS" }
-          $volumes = @(Get-ChildItem -LiteralPath 'dist/verify' -Filter 'DocScan-Swift-Data.7z.*' -File | Sort-Object Name)
+          $volumes = @(Get-ChildItem -LiteralPath 'dist/verify' -Filter 'DocScan-Flash-Data.7z.*' -File | Sort-Object Name)
           if ($volumes.Count -eq 0) { throw "未下载任何数据分卷" }
-          if (-not (Test-Path -LiteralPath 'dist/verify/DocScan-Swift-Data.7z.001')) { throw "缺少首卷 DocScan-Swift-Data.7z.001" }
+          if (-not (Test-Path -LiteralPath 'dist/verify/DocScan-Flash-Data.7z.001')) { throw "缺少首卷 DocScan-Flash-Data.7z.001" }
           Get-ChildItem -LiteralPath 'dist/verify' -File | Select-Object Name, Length | Format-Table
 
       - name: Assert data volumes are contiguous
         shell: pwsh
         run: |
-          $volumes = @(Get-ChildItem -LiteralPath 'dist/verify' -Filter 'DocScan-Swift-Data.7z.*' -File | Sort-Object Name)
+          $volumes = @(Get-ChildItem -LiteralPath 'dist/verify' -Filter 'DocScan-Flash-Data.7z.*' -File | Sort-Object Name)
           $expected = 1
           foreach ($v in $volumes) {
-            if ($v.Name -match '^DocScan-Swift-Data\.7z\.(\d{3})$') {
+            if ($v.Name -match '^DocScan-Flash-Data\.7z\.(\d{3})$') {
               $n = [int]$Matches[1]
             } else {
               throw "分卷命名非法: $($v.Name)"
@@ -104,16 +104,16 @@ jobs:
       - name: No pre-existing app (clean runner sanity)
         shell: pwsh
         run: |
-          $procs = Get-Process -Name 'DocScan-Swift' -ErrorAction SilentlyContinue
-          if ($procs) { Write-Warning 'runner 上意外已有 DocScan-Swift 进程，验收前先关闭'; $procs | Stop-Process -Force }
-          Write-Host 'clean runner: no DocScan-Swift process before install'
+          $procs = Get-Process -Name 'DocScan-Flash' -ErrorAction SilentlyContinue
+          if ($procs) { Write-Warning 'runner 上意外已有 DocScan-Flash 进程，验收前先关闭'; $procs | Stop-Process -Force }
+          Write-Host 'clean runner: no DocScan-Flash process before install'
 
       - name: Install with /S /RELAUNCH
         id: install
         shell: pwsh
         run: |
           $ver = "${{ steps.target.outputs.version }}"
-          $exe = (Resolve-Path "dist/verify/DocScan-Swift-Setup-v$ver.exe").Path
+          $exe = (Resolve-Path "dist/verify/DocScan-Flash-Setup-v$ver.exe").Path
           Write-Host "launching installer with /S /RELAUNCH: $exe"
           $p = Start-Process -FilePath $exe -ArgumentList '/S','/RELAUNCH' -PassThru
           $p | Wait-Process -Timeout 1800 -ErrorAction Stop
@@ -126,7 +126,7 @@ jobs:
           # $pid 是 PowerShell 只读变量，记录被拉起进程必须用 $appPid
           $appPid = $null
           for ($i = 0; $i -lt 60; $i++) {
-            $p = Get-Process -Name 'DocScan-Swift' -ErrorAction SilentlyContinue | Select-Object -First 1
+            $p = Get-Process -Name 'DocScan-Flash' -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($p) { $ok = $true; $appPid = $p.Id; break }
             Start-Sleep -Seconds 5
           }
@@ -137,7 +137,7 @@ jobs:
         shell: pwsh
         run: |
           $ver = "${{ steps.target.outputs.version }}"
-          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DocScan-Swift'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DocScan-Flash'
           if (-not (Test-Path -LiteralPath $key)) { throw "未见卸载注册表项: $key" }
           $actual = (Get-ItemProperty -LiteralPath $key).DisplayVersion
           Write-Host "installed version: $actual (expected $ver)"
@@ -148,7 +148,7 @@ jobs:
         shell: pwsh
         run: |
           $ok = $false
-          $portFile = Join-Path $env:LOCALAPPDATA 'DocScan-Swift\data\.server_port'
+          $portFile = Join-Path $env:LOCALAPPDATA 'DocScan-Flash\data\.server_port'
           for ($i = 0; $i -lt 24; $i++) {
             if (Test-Path -LiteralPath $portFile) {
               $port = (Get-Content -LiteralPath $portFile -Raw).Trim()

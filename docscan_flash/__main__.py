@@ -8,12 +8,12 @@ from functools import partial
 
 import uvicorn
 
-from docscan_swift.api import create_app
-from docscan_swift.config import Settings
+from docscan_flash.api import create_app
+from docscan_flash.config import Settings
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the DocScan-Swift local workbench.")
+    parser = argparse.ArgumentParser(description="Run the DocScan-Flash local workbench.")
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--check", action="store_true", help="Print model readiness and exit.")
     args = parser.parse_args()
@@ -29,9 +29,9 @@ def main() -> None:
         with TestClient(app, base_url="http://127.0.0.1") as client:
             print(json.dumps(client.get("/api/models").json(), ensure_ascii=False, indent=2))
         return
-    print(f"DocScan-Swift: http://127.0.0.1:{settings.port}", flush=True)
+    print(f"DocScan-Flash: http://127.0.0.1:{settings.port}", flush=True)
     print(f"Task data: {settings.data_dir}", flush=True)
-    from docscan_swift.portfile import clear_port, write_port
+    from docscan_flash.portfile import clear_port, write_port
 
     write_port(settings.port, settings.data_dir)
     atexit.register(clear_port, settings.data_dir)

@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager, WebviewWindow, WebviewWindowBuilder};
 /// 主窗口标签（capabilities/main.json 的 windows 名单同步）
 pub const MAIN_LABEL: &str = "main";
 /// 空闲标题
-pub const IDLE_TITLE: &str = "DocScan-Swift 文档识别工作台";
+pub const IDLE_TITLE: &str = "DocScan-Flash 文档识别工作台";
 /// 前端桥接脚本（编译期内嵌，运行时以 initialization_script 注入）
 pub const BRIDGE_JS: &str = include_str!("../../src/desktop-bridge.js");
 
@@ -96,6 +96,6 @@ mod tests {
 
     #[test]
     fn window_title_is_product_name() {
-        assert_eq!(IDLE_TITLE, "DocScan-Swift 文档识别工作台");
+        assert_eq!(IDLE_TITLE, "DocScan-Flash 文档识别工作台");
     }
 }

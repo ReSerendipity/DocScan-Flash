@@ -12,13 +12,13 @@ import pytest
 import uvicorn
 from urllib.error import HTTPError
 
-from docscan_swift import cli_remote, cli_service
-from docscan_swift.adapters.base import OCRResult
-from docscan_swift.api import create_app
-from docscan_swift.cli import main
-from docscan_swift.config import Settings
-from docscan_swift.portfile import write_port
-from docscan_swift.tasks import TaskManager
+from docscan_flash import cli_remote, cli_service
+from docscan_flash.adapters.base import OCRResult
+from docscan_flash.api import create_app
+from docscan_flash.cli import main
+from docscan_flash.config import Settings
+from docscan_flash.portfile import write_port
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png
 

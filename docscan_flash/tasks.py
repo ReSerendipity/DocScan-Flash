@@ -14,19 +14,19 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from docscan_swift.adapters.base import ModelStatus, OCRAdapter, OCRResult
-from docscan_swift.config import Settings
-from docscan_swift.documents import prepare_document
-from docscan_swift.errors import (
+from docscan_flash.adapters.base import ModelStatus, OCRAdapter, OCRResult
+from docscan_flash.config import Settings
+from docscan_flash.documents import prepare_document
+from docscan_flash.errors import (
     DocScanError,
     QueueFullError,
     TaskNotFoundError,
     TaskStateError,
     TaskTimeoutError,
 )
-from docscan_swift.models import get_model
-from docscan_swift.outputs import build_document_payload, build_page_output, utc_now
-from docscan_swift.task_store import TaskStore
+from docscan_flash.models import get_model
+from docscan_flash.outputs import build_document_payload, build_page_output, utc_now
+from docscan_flash.task_store import TaskStore
 
 ACTIVE_STATUSES = {"QUEUED", "RUNNING", "CANCEL_REQUESTED"}
 TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "CANCELLED", "NOT_READY"}

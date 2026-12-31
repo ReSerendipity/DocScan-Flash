@@ -1,4 +1,4 @@
-# DocScan-Swift 模型许可矩阵
+# DocScan-Flash 模型许可矩阵
 
 - license_version: `1.0.0`
 - eula_version: `1.0.0`

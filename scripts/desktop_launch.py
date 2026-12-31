@@ -34,7 +34,7 @@ def configure_model_dirs(app_root: Path) -> tuple[Path, Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="DocScan-Swift 桌面壳后端启动器")
+    parser = argparse.ArgumentParser(description="DocScan-Flash 桌面壳后端启动器")
     parser.add_argument("--host", required=True, help="监听地址（壳固定传 127.0.0.1）")
     parser.add_argument("--port", required=True, type=int, help="监听端口（由壳预分配）")
     args = parser.parse_args(argv)
@@ -47,15 +47,15 @@ def main(argv: list[str] | None = None) -> int:
 
     # 先打印端口锚点：即使后续导入/加载模型失败，壳也能在日志里定位本次端口。
     print(f"监听端口: {args.port}", flush=True)
-    print(f"[DocScan-Swift] 应用目录：{app_root}", flush=True)
+    print(f"[DocScan-Flash] 应用目录：{app_root}", flush=True)
     data_dir = os.environ.get("DOCSCAN_DATA_DIR", "").strip() or str(app_root / "data")
-    print(f"[DocScan-Swift] 数据目录：{data_dir}", flush=True)
+    print(f"[DocScan-Flash] 数据目录：{data_dir}", flush=True)
     vlm_dir, layout_dir = configure_model_dirs(app_root)
-    print(f"[DocScan-Swift] 模型目录：VLM={vlm_dir}；Layout={layout_dir}", flush=True)
+    print(f"[DocScan-Flash] 模型目录：VLM={vlm_dir}；Layout={layout_dir}", flush=True)
 
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         print(
-            f"[DocScan-Swift] 警告：正在监听 {args.host}，服务将对网络可达；桌面壳只会传 127.0.0.1。",
+            f"[DocScan-Flash] 警告：正在监听 {args.host}，服务将对网络可达；桌面壳只会传 127.0.0.1。",
             file=sys.stderr,
             flush=True,
         )
@@ -63,15 +63,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         import uvicorn
 
-        from docscan_swift.api import create_app
-        from docscan_swift.config import Settings
+        from docscan_flash.api import create_app
+        from docscan_flash.config import Settings
     except Exception as exc:  # noqa: BLE001 - 打包 runtime 缺依赖时必须明确失败
-        print(f"[DocScan-Swift] 启动失败：导入依赖异常（{exc}）", file=sys.stderr, flush=True)
+        print(f"[DocScan-Flash] 启动失败：导入依赖异常（{exc}）", file=sys.stderr, flush=True)
         return 2
 
     settings = replace(Settings.from_env(), port=args.port)
     # 端口文件供 CLI 复用常驻服务；CLI 使用前仍会探测 /api/health，陈旧文件不会误用。
-    from docscan_swift.portfile import clear_port, write_port
+    from docscan_flash.portfile import clear_port, write_port
 
     write_port(settings.port, settings.data_dir)
     atexit.register(clear_port, settings.data_dir)

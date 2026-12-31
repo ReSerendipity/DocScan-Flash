@@ -7,12 +7,12 @@ import threading
 import time
 from pathlib import Path
 
-from docscan_swift import cli_service
-from docscan_swift.adapters.base import Block, OCRResult
-from docscan_swift.cli import main
-from docscan_swift.cli_output import EXIT_NOT_READY, EXIT_USAGE_ERROR
-from docscan_swift.config import Settings
-from docscan_swift.tasks import TaskManager
+from docscan_flash import cli_service
+from docscan_flash.adapters.base import Block, OCRResult
+from docscan_flash.cli import main
+from docscan_flash.cli_output import EXIT_NOT_READY, EXIT_USAGE_ERROR
+from docscan_flash.config import Settings
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png
 

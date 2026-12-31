@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from docscan_swift.api import create_app
-from docscan_swift.errors import QueueFullError
-from docscan_swift.tasks import TaskManager
+from docscan_flash.api import create_app
+from docscan_flash.errors import QueueFullError
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png, make_settings
 

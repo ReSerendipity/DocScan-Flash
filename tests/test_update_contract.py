@@ -14,7 +14,7 @@ def read(relative: str) -> str:
 def test_rust_passes_silent_and_relaunch_args() -> None:
     updater = read("desktop/src-tauri/src/updater.rs")
     assert 'vec!["/S", "/RELAUNCH"]' in updater
-    assert 'const ASSET_TEMPLATE: &str = "DocScan-Swift-Setup-v{version}.exe";' in updater
+    assert 'const ASSET_TEMPLATE: &str = "DocScan-Flash-Setup-v{version}.exe";' in updater
     assert "update-installing" in updater
     assert "SHA256SUMS" in updater
 
@@ -66,7 +66,7 @@ def test_install_entry_revalidates_tampered_asset_list() -> None:
 
 def test_ci_workflow_uses_full_installer_and_app_pid() -> None:
     workflow = read(".github/workflows/verify-relaunch.yml")
-    assert "DocScan-Swift-Setup-v$ver.exe" in workflow
+    assert "DocScan-Flash-Setup-v$ver.exe" in workflow
     assert "SHA256SUMS" in workflow
     assert "'/S','/RELAUNCH'" in workflow
     assert "$appPid" in workflow
@@ -75,7 +75,7 @@ def test_ci_workflow_uses_full_installer_and_app_pid() -> None:
 
 def test_rust_resolves_full_asset_set_with_volumes_and_sums() -> None:
     updater = read("desktop/src-tauri/src/updater.rs")
-    assert 'const DATA_PREFIX: &str = "DocScan-Swift-Data.7z.";' in updater
+    assert 'const DATA_PREFIX: &str = "DocScan-Flash-Data.7z.";' in updater
     assert "volume_number" in updater
     assert "断号" in updater
     assert "parse_sums" in updater
@@ -99,8 +99,8 @@ def test_rust_downloads_all_assets_into_version_dir_with_atomic_rename() -> None
 
 def test_ci_workflow_downloads_and_verifies_every_volume() -> None:
     workflow = read(".github/workflows/verify-relaunch.yml")
-    assert '"DocScan-Swift-Data.7z.*"' in workflow
-    assert "DocScan-Swift-Data.7z.001" in workflow
+    assert '"DocScan-Flash-Data.7z.*"' in workflow
+    assert "DocScan-Flash-Data.7z.001" in workflow
     assert "分卷断号" in workflow
     assert "Get-FileHash" in workflow
     assert "SHA256SUMS 缺少" in workflow

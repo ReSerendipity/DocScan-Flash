@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from docscan_swift.cli import main
-from docscan_swift.cli_output import (
+from docscan_flash.cli import main
+from docscan_flash.cli_output import (
     EXIT_NOT_READY,
     EXIT_OK,
     EXIT_RUNTIME_ERROR,

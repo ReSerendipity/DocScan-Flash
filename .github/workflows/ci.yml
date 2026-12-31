@@ -30,9 +30,9 @@ jobs:
           python -m pip install -r requirements-dev.txt
           python -m pip install ruff mypy
       - name: ruff
-        run: python -m ruff check docscan_swift tests
+        run: python -m ruff check docscan_flash tests
       - name: mypy (CLI modules)
-        run: python -m mypy --config-file pyproject.toml docscan_swift/cli.py docscan_swift/cli_output.py docscan_swift/cli_service.py
+        run: python -m mypy --config-file pyproject.toml docscan_flash/cli.py docscan_flash/cli_output.py docscan_flash/cli_service.py
       - name: pytest
         run: python -m pytest -q
 

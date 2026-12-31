@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from docscan_swift.adapters.base import Block, OCRResult
-from docscan_swift.batch import run_batch
-from docscan_swift.cli import main
-from docscan_swift.errors import AdapterError
+from docscan_flash.adapters.base import Block, OCRResult
+from docscan_flash.batch import run_batch
+from docscan_flash.cli import main
+from docscan_flash.errors import AdapterError
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png, make_settings
 
@@ -122,7 +122,7 @@ def test_batch_not_ready_stops_without_fake_output(tmp_path: Path):
 def test_batch_cli_emits_machine_readable_summary(tmp_path: Path, monkeypatch, capsys):
     monkeypatch.setenv("DOCSCAN_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setattr(
-        "docscan_swift.batch.build_adapters",
+        "docscan_flash.batch.build_adapters",
         lambda settings: {"complex": FakeAdapter(result=OCRResult(markdown="done")), "light": FakeAdapter()},
     )
     source = tmp_path / "page.png"

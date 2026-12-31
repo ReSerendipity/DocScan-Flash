@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from docscan_swift.adapters.base import Block, OCRResult
-from docscan_swift.api import create_app
-from docscan_swift.errors import AdapterError
-from docscan_swift.tasks import TaskManager
+from docscan_flash.adapters.base import Block, OCRResult
+from docscan_flash.api import create_app
+from docscan_flash.errors import AdapterError
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_png, make_settings
 
@@ -249,6 +249,6 @@ def test_local_security_baseline(tmp_path: Path):
     assert response.headers["x-frame-options"] == "DENY"
     health = client.get("/healthz")
     assert health.status_code == 200
-    assert health.json()["service"] == "DocScan-Swift"
+    assert health.json()["service"] == "DocScan-Flash"
     blocked = client.post("/api/__security_probe", headers={"Origin": "http://evil.example"})
     assert blocked.status_code == 403

@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from docscan_swift import __version__
+from docscan_flash import __version__
 
 ROOT = Path(__file__).resolve().parent.parent
 

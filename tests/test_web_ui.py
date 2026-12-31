@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "docscan_swift" / "web"
+WEB = ROOT / "docscan_flash" / "web"
 
 
 def test_workbench_wires_start_cancel_retry_and_page_preview():

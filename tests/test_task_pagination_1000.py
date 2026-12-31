@@ -6,9 +6,9 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
-from docscan_swift.api import create_app
-from docscan_swift.task_store import TaskStore
-from docscan_swift.tasks import TaskManager
+from docscan_flash.api import create_app
+from docscan_flash.task_store import TaskStore
+from docscan_flash.tasks import TaskManager
 from tests.fakes import FakeAdapter
 from tests.helpers import make_settings
 

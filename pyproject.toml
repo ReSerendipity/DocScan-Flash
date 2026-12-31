@@ -26,5 +26,5 @@ exclude = ["backups/", "desktop/"]
 # 历史基线：outputs.py 的表格行类型标注早于本次改造，留待独立重构；
 # 本轮要求“改动文件 mypy 净增 0”，其既有错误不计入 CLI 门禁。
 [[tool.mypy.overrides]]
-module = "docscan_swift.outputs"
+module = "docscan_flash.outputs"
 ignore_errors = true

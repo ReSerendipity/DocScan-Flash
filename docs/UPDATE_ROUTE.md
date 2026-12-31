@@ -1,4 +1,4 @@
-# DocScan-Swift 更新路线：单一完整资产集
+# DocScan-Flash 更新路线：单一完整资产集
 
 ## 1. 调研结论
 
@@ -6,9 +6,9 @@
 
 ## 2. 契约
 
-- 官网下载与客户端「检查更新」使用同一套完整资产：`DocScan-Swift-Setup-v<version>.exe` + `DocScan-Swift-Data.7z.001..NNN` + `SHA256SUMS`。
+- 官网下载与客户端「检查更新」使用同一套完整资产：`DocScan-Flash-Setup-v<version>.exe` + `DocScan-Flash-Data.7z.001..NNN` + `SHA256SUMS`。
 - 客户端检查更新只认精确资产名，**不回退增量 zip 或任意 exe**；缺 Setup、缺 `.001`、卷号不连续、缺清单均明确失败。
-- 全部资产下载到同一版本目录 `%LOCALAPPDATA%\DocScan-Swift\updates\<version>`（NSIS 只从 `$EXEDIR` 找 `DocScan-Swift-Data.7z.001`，Setup 与全部分卷必须同目录）。`.part` 落盘成功后原子改名；大分卷流式写入，不整体读入内存。
+- 全部资产下载到同一版本目录 `%LOCALAPPDATA%\DocScan-Flash\updates\<version>`（NSIS 只从 `$EXEDIR` 找 `DocScan-Flash-Data.7z.001`，Setup 与全部分卷必须同目录）。`.part` 落盘成功后原子改名；大分卷流式写入，不整体读入内存。
 - 安装入口不信任前端回传的列表：`resolve_assets` 与 `download_and_install` 共用 `validate_assets`，重新校验唯一 Setup、`.001..NNN` 连续、唯一 `SHA256SUMS`，并拒绝未知文件名与 http/file 下载源（`file://` 只出现在下载层单测）。
 - 下载后按 `SHA256SUMS` 逐文件校验 Setup 与全部分卷：清单缺项、哈希不符、清单多列都失败，绝不启动安装器。
 - 七步链路：检测 → 提示 → 用户点击授权 → 下载完整资产集 + 逐文件 SHA256 → 应用退出 → `/S /RELAUNCH` 静默安装 → 安装器自动重启应用。
@@ -24,7 +24,7 @@
 
 ## 4. 边界与假设
 
-- 更新器 API 常量按产品归属写为 `ReSerendipity/DocScan-Swift`，与当前 remote `origin`（`https://github.com/ReSerendipity/DocScan-Swift.git`）一致；若改名必须同步该常量（参见 Agent-Knowledge 的仓库改名坑）。
+- 更新器 API 常量按产品归属写为 `ReSerendipity/DocScan-Flash`，与当前 remote `origin`（`https://github.com/ReSerendipity/DocScan-Flash.git`）一致；若改名必须同步该常量（参见 Agent-Knowledge 的仓库改名坑）。
 - Release 资产默认不动；历史资产不删除，除非用户明确授权。
-- 新用户是“全新安装”；老用户重复运行安装包才是“覆盖安装”，覆盖安装保留 `%LOCALAPPDATA%\DocScan-Swift` 用户数据。
+- 新用户是“全新安装”；老用户重复运行安装包才是“覆盖安装”，覆盖安装保留 `%LOCALAPPDATA%\DocScan-Flash` 用户数据。
 - 本轮只 commit 不 push；不创建 Release、不抬版本位。

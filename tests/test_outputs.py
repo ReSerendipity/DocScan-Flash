@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from docscan_swift.adapters.base import Block, OCRResult
-from docscan_swift.outputs import (
+from docscan_flash.adapters.base import Block, OCRResult
+from docscan_flash.outputs import (
     build_document_payload,
     build_page_output,
     combine_page_markdown,

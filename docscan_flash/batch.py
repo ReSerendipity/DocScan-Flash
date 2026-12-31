@@ -6,14 +6,14 @@ import uuid
 from pathlib import Path
 from typing import Any, cast
 
-from docscan_swift.adapters import LightOnAdapter, PaddleAdapter
-from docscan_swift.adapters.base import OCRAdapter
-from docscan_swift.config import Settings
-from docscan_swift.documents import sniff_media_type
-from docscan_swift.errors import DocScanError
-from docscan_swift.models import get_model
-from docscan_swift.outputs import SCHEMA_VERSION, utc_now
-from docscan_swift.tasks import TaskManager
+from docscan_flash.adapters import LightOnAdapter, PaddleAdapter
+from docscan_flash.adapters.base import OCRAdapter
+from docscan_flash.config import Settings
+from docscan_flash.documents import sniff_media_type
+from docscan_flash.errors import DocScanError
+from docscan_flash.models import get_model
+from docscan_flash.outputs import SCHEMA_VERSION, utc_now
+from docscan_flash.tasks import TaskManager
 
 _SUPPORTED_SUFFIXES = {".png", ".jpg", ".jpeg", ".pdf"}
 

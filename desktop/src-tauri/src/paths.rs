@@ -1,16 +1,16 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-/// 用户级应用目录：`%LOCALAPPDATA%\DocScan-Swift`。
+/// 用户级应用目录：`%LOCALAPPDATA%\DocScan-Flash`。
 ///
 /// 纯函数便于测试：传入 `None` 时回退临时目录（仅在异常环境兜底）。
 pub fn local_app_dir_with(base: Option<OsString>) -> PathBuf {
     base.map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir)
-        .join("DocScan-Swift")
+        .join("DocScan-Flash")
 }
 
-/// 当前用户的 `%LOCALAPPDATA%\DocScan-Swift`。
+/// 当前用户的 `%LOCALAPPDATA%\DocScan-Flash`。
 pub fn local_app_dir() -> PathBuf {
     local_app_dir_with(std::env::var_os("LOCALAPPDATA"))
 }
@@ -23,7 +23,7 @@ pub fn env_path(name: &str, fallback: PathBuf) -> PathBuf {
     }
 }
 
-/// 模型根目录：安装态 `%LOCALAPPDATA%\DocScan-Swift\models`，可用 `DOCSCAN_MODELS_DIR` 覆盖。
+/// 模型根目录：安装态 `%LOCALAPPDATA%\DocScan-Flash\models`，可用 `DOCSCAN_MODELS_DIR` 覆盖。
 pub fn models_dir() -> PathBuf {
     env_path("DOCSCAN_MODELS_DIR", local_app_dir().join("models"))
 }
@@ -38,12 +38,12 @@ pub fn model_layout_dir(models: &Path) -> PathBuf {
     models.join("PP-DocLayoutV2")
 }
 
-/// 用户数据目录：`%LOCALAPPDATA%\DocScan-Swift\data`，可用 `DOCSCAN_DATA_DIR` 覆盖。
+/// 用户数据目录：`%LOCALAPPDATA%\DocScan-Flash\data`，可用 `DOCSCAN_DATA_DIR` 覆盖。
 pub fn data_dir() -> PathBuf {
     env_path("DOCSCAN_DATA_DIR", local_app_dir().join("data"))
 }
 
-/// 壳日志目录：`%LOCALAPPDATA%\DocScan-Swift\logs`，可用 `DOCSCAN_LOG_DIR` 覆盖。
+/// 壳日志目录：`%LOCALAPPDATA%\DocScan-Flash\logs`，可用 `DOCSCAN_LOG_DIR` 覆盖。
 pub fn log_dir() -> PathBuf {
     env_path("DOCSCAN_LOG_DIR", local_app_dir().join("logs"))
 }
@@ -57,7 +57,7 @@ mod tests {
         // 合成基目录（含空格与层级），避免写死机器形态绝对路径。
         let base = std::env::temp_dir().join("Synthetic User");
         let p = local_app_dir_with(Some(base.clone().into_os_string()));
-        assert_eq!(p, base.join("DocScan-Swift"));
+        assert_eq!(p, base.join("DocScan-Flash"));
     }
 
     #[test]

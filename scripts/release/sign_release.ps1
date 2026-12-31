@@ -1,7 +1,7 @@
-# FAM-07：用 SSH Ed25519 给 DocScan-Swift 发布清单签名（Windows 自带 ssh-keygen）
+# FAM-07：用 SSH Ed25519 给 DocScan-Flash 发布清单签名（Windows 自带 ssh-keygen）
 # 用法：
 #   $env:FAMILY_RELEASE_KEY = "C:\keys\family-release-ssh"
-#   .\scripts\release\sign_release.ps1 -DistDir .\dist -Files DocScan-Swift-Setup-v0.2.0.exe,DocScan-Swift-Data.7z.001,DocScan-Swift-Data.7z.002
+#   .\scripts\release\sign_release.ps1 -DistDir .\dist -Files DocScan-Flash-Setup-v0.2.0.exe,DocScan-Flash-Data.7z.001,DocScan-Flash-Data.7z.002
 param(
   [Parameter(Mandatory = $true)][string]$DistDir,
   [Parameter(Mandatory = $true)][string[]]$Files

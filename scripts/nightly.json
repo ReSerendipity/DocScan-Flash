@@ -1,5 +1,5 @@
 {
-  "project": "DocScan-Swift",
+  "project": "DocScan-Flash",
   "weights": [
     "models/PaddleOCR-VL-1.6/model.safetensors"
   ],
@@ -11,5 +11,5 @@
     "psnr",
     "ssim"
   ],
-  "issue_repo": "ReSerendipity/DocScan-Swift"
+  "issue_repo": "ReSerendipity/DocScan-Flash"
 }

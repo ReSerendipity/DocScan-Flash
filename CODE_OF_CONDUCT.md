@@ -1,4 +1,4 @@
-# 行为准则 — DocScan-Swift
+# 行为准则 — DocScan-Flash
 
 ## 我们的承诺
 

@@ -9,8 +9,8 @@ from typing import Any
 import pypdfium2
 from PIL import Image, ImageOps
 
-from docscan_swift.config import Settings
-from docscan_swift.errors import DocumentTooLargeError, InvalidFileError, PDFRenderError
+from docscan_flash.config import Settings
+from docscan_flash.errors import DocumentTooLargeError, InvalidFileError, PDFRenderError
 
 
 @dataclass(frozen=True)

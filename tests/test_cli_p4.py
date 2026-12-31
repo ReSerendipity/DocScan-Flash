@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from docscan_swift import cli_service
-from docscan_swift.cli import main
-from docscan_swift.config import Settings
-from docscan_swift.portfile import clear_port, port_path, read_port, write_port
+from docscan_flash import cli_service
+from docscan_flash.cli import main
+from docscan_flash.config import Settings
+from docscan_flash.portfile import clear_port, port_path, read_port, write_port
 
 
 def test_portfile_roundtrip(tmp_path: Path) -> None:

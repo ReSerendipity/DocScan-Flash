@@ -5,7 +5,7 @@ from typing import Any
 
 class DocScanError(Exception):
     code = "DOCSCAN_ERROR"
-    message = "DocScan-Swift encountered an error."
+    message = "DocScan-Flash encountered an error."
     status_code = 400
 
     def __init__(self, message: str | None = None, *, details: Any = None) -> None:

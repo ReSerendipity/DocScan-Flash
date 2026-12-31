@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 
-from docscan_swift import cli_service
-from docscan_swift.adapters.base import ModelStatus
-from docscan_swift.cli import main
-from docscan_swift.cli_output import EXIT_NOT_READY, EXIT_USAGE_ERROR
+from docscan_flash import cli_service
+from docscan_flash.adapters.base import ModelStatus
+from docscan_flash.cli import main
+from docscan_flash.cli_output import EXIT_NOT_READY, EXIT_USAGE_ERROR
 from tests.fakes import FakeAdapter
 
 

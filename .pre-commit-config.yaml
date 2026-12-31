@@ -10,10 +10,10 @@ repos:
         types: [python]
       - id: mypy-cli
         name: mypy (CLI modules)
-        entry: python -m mypy --config-file pyproject.toml docscan_swift/cli.py docscan_swift/cli_output.py docscan_swift/cli_service.py
+        entry: python -m mypy --config-file pyproject.toml docscan_flash/cli.py docscan_flash/cli_output.py docscan_flash/cli_service.py
         language: system
         pass_filenames: false
-        files: ^docscan_swift/cli
+        files: ^docscan_flash/cli
       - id: pytest
         name: pytest
         entry: python -m pytest -q

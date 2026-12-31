@@ -1,6 +1,6 @@
 # 输入输出契约
 
-本文定义 DocScan-Swift 的文件输入、任务状态、Markdown / JSON 输出、批量清单和适配层边界。实现以 `docscan_swift/` 源码为准；本文不承诺尚未实现的页级恢复能力。
+本文定义 DocScan-Flash 的文件输入、任务状态、Markdown / JSON 输出、批量清单和适配层边界。实现以 `docscan_flash/` 源码为准；本文不承诺尚未实现的页级恢复能力。
 
 ## 1. 文件输入
 
@@ -135,6 +135,6 @@ docscan batch run <文件或目录...> --manifest output/batch.json --model comp
 
 ## 7. API 与 CLI
 
-API 路由定义在 `docscan_swift/api.py`：`/api/health`、`/api/models`、`/api/inspect`、`/api/tasks` 及任务详情、取消、重试、页面图片、Markdown / JSON 下载。服务绑定 `127.0.0.1`，仅接受 `127.0.0.1` / `localhost` / `::1` 的 Host；跨源写请求返回 403。
+API 路由定义在 `docscan_flash/api.py`：`/api/health`、`/api/models`、`/api/inspect`、`/api/tasks` 及任务详情、取消、重试、页面图片、Markdown / JSON 下载。服务绑定 `127.0.0.1`，仅接受 `127.0.0.1` / `localhost` / `::1` 的 Host；跨源写请求返回 403。
 
 CLI 退出码：`0` 成功、`1` 运行时或批量失败、`2` 用法错误、`3` 模型未就绪。`--json` 时 stdout 只有一行严格 JSON。

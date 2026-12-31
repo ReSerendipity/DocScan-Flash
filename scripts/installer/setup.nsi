@@ -1,4 +1,4 @@
-﻿; DocScan-Swift 桌面版 NSIS 当前用户安装器（多卷数据）
+﻿; DocScan-Flash 桌面版 NSIS 当前用户安装器（多卷数据）
 ; 编译：makensis /DAPP_VERSION=... /DSRC_DIR=... /DOUT_DIR=... /DSRC_DATA_DIR=... /DSRC_SHELL=... /DSRC_7Z=... /DSRC_7ZDLL=... /DAPP_ICON=... /DAPP_SIZE_KB=... setup.nsi
 ; 必须用 UTF-8 BOM 保存（含中文 DetailPrint / MessageBox）。
 Unicode true
@@ -12,17 +12,17 @@ ${Using:StrFunc} StrStrAdv
 ${Using:StrFunc} UnStrStrAdv
 ${Using:StrFunc} UnStrRep
 
-!define APP_NAME "DocScan-Swift"
-!define APP_DISPLAY_NAME "DocScan-Swift 文档识别工作台"
-!define APP_EXE "DocScan-Swift.exe"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DocScan-Swift"
-!define APP_REG_KEY "Software\DocScan-Swift"
-!define USER_DATA_DIR "$LOCALAPPDATA\DocScan-Swift"
-!define DATA_PREFIX "DocScan-Swift-Data.7z"
-!define UPDATE_RESULT "$LOCALAPPDATA\DocScan-Swift\updates\${APP_VERSION}\installer-result-${APP_VERSION}.json"
+!define APP_NAME "DocScan-Flash"
+!define APP_DISPLAY_NAME "DocScan-Flash 文档识别工作台"
+!define APP_EXE "DocScan-Flash.exe"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DocScan-Flash"
+!define APP_REG_KEY "Software\DocScan-Flash"
+!define USER_DATA_DIR "$LOCALAPPDATA\DocScan-Flash"
+!define DATA_PREFIX "DocScan-Flash-Data.7z"
+!define UPDATE_RESULT "$LOCALAPPDATA\DocScan-Flash\updates\${APP_VERSION}\installer-result-${APP_VERSION}.json"
 
 !macro WriteFamilyUpdateResult SUCCESS MESSAGE
-  CreateDirectory "$LOCALAPPDATA\DocScan-Swift\updates\${APP_VERSION}"
+  CreateDirectory "$LOCALAPPDATA\DocScan-Flash\updates\${APP_VERSION}"
   FileOpen $9 "${UPDATE_RESULT}" w
   FileWrite $9 '{"success":${SUCCESS},"message":"${MESSAGE}","version":"${APP_VERSION}"}'
   FileClose $9
@@ -38,10 +38,10 @@ ${Using:StrFunc} UnStrRep
   !define SRC_DIR "..\..\dist\desktop-staging"
 !endif
 !ifndef SRC_DATA_DIR
-  !error "缺少 -DSRC_DATA_DIR=<DocScan-Swift-Data.7z.001..NNN 所在目录>"
+  !error "缺少 -DSRC_DATA_DIR=<DocScan-Flash-Data.7z.001..NNN 所在目录>"
 !endif
 !ifndef SRC_SHELL
-  !error "缺少 -DSRC_SHELL=<DocScan-Swift.exe 路径>"
+  !error "缺少 -DSRC_SHELL=<DocScan-Flash.exe 路径>"
 !endif
 !ifndef SRC_7Z
   !error "缺少 -DSRC_7Z=<7z.exe 路径>"
@@ -166,7 +166,7 @@ Section "${APP_DISPLAY_NAME}" SEC_APP
   ${EndIf}
   ${IfNot} ${FileExists} "$SRCDATA"
     ${IfNot} ${Silent}
-      MessageBox MB_ICONSTOP "缺少数据卷 ${DATA_PREFIX}.001。$\r$\n请把 Setup 与 DocScan-Swift-Data.7z.001..NNN 放在同一目录后再运行。"
+      MessageBox MB_ICONSTOP "缺少数据卷 ${DATA_PREFIX}.001。$\r$\n请把 Setup 与 DocScan-Flash-Data.7z.001..NNN 放在同一目录后再运行。"
     ${EndIf}
     !insertmacro WriteFamilyUpdateResult "false" "missing data volume"
     Abort

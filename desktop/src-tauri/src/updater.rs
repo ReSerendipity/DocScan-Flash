@@ -1,7 +1,7 @@
 //! 完整资产集自更新路线：官网与客户端「检查更新」共用同一套 Release 资产。
 //!
-//! 本仓完整负载是 `DocScan-Swift-Setup-v<version>.exe` + 同目录的
-//! `DocScan-Swift-Data.7z.001..NNN`（安装器从 `$EXEDIR` 读取全部数据卷，缺卷即 Abort）
+//! 本仓完整负载是 `DocScan-Flash-Setup-v<version>.exe` + 同目录的
+//! `DocScan-Flash-Data.7z.001..NNN`（安装器从 `$EXEDIR` 读取全部数据卷，缺卷即 Abort）
 //! + `SHA256SUMS`。缺 Setup、缺 `.001`、卷号断号、缺清单均直接失败，不回退增量 zip。
 //!
 //! 七步链路：检测 → 提示 → 用户授权 → 下载完整资产集 + 逐文件 SHA256 → 应用有序退出 →
@@ -19,8 +19,8 @@ use tauri::{AppHandle, Emitter, Manager};
 use crate::paths;
 
 /// 发布资产精确名：不再回退任何增量 zip（单一路线契约）。
-const ASSET_TEMPLATE: &str = "DocScan-Swift-Setup-v{version}.exe";
-const DATA_PREFIX: &str = "DocScan-Swift-Data.7z.";
+const ASSET_TEMPLATE: &str = "DocScan-Flash-Setup-v{version}.exe";
+const DATA_PREFIX: &str = "DocScan-Flash-Data.7z.";
 const SUMS_NAME: &str = "SHA256SUMS";
 const SUMS_SIG_NAME: &str = crate::family_update::SUMS_SIG_NAME;
 const UPDATES_DIR_ENV: &str = "DOCSCAN_UPDATES_DIR";
@@ -39,7 +39,7 @@ fn family_api_base() -> String {
 
 fn latest_release_url() -> String {
     format!(
-        "{}/repos/ReSerendipity/DocScan-Swift/releases/latest",
+        "{}/repos/ReSerendipity/DocScan-Flash/releases/latest",
         family_api_base()
     )
 }
@@ -106,7 +106,7 @@ fn asset_name(version: &str) -> String {
     ASSET_TEMPLATE.replace("{version}", version)
 }
 
-/// `DocScan-Swift-Data.7z.001..NNN` 的卷号；非标准三位卷名一律不认。
+/// `DocScan-Flash-Data.7z.001..NNN` 的卷号；非标准三位卷名一律不认。
 fn volume_number(name: &str) -> Option<u32> {
     let suffix = name.strip_prefix(DATA_PREFIX)?;
     if suffix.len() != 3 || !suffix.chars().all(|c| c.is_ascii_digit()) {
@@ -239,7 +239,7 @@ fn curl_output(args: &[&str]) -> Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
-/// 更新根目录：`%LOCALAPPDATA%\DocScan-Swift\updates`，可用 `DOCSCAN_UPDATES_DIR` 覆盖（测试用）。
+/// 更新根目录：`%LOCALAPPDATA%\DocScan-Flash\updates`，可用 `DOCSCAN_UPDATES_DIR` 覆盖（测试用）。
 fn updates_root() -> PathBuf {
     paths::env_path(UPDATES_DIR_ENV, paths::local_app_dir().join("updates"))
 }
@@ -597,12 +597,12 @@ mod tests {
 
     fn complete_release() -> GhRelease {
         let assets = [
-            asset_json("DocScan-Swift-Setup-v0.2.0.exe", "https://x/setup", 11),
-            asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 22),
-            asset_json("DocScan-Swift-Data.7z.002", "https://x/002", 33),
+            asset_json("DocScan-Flash-Setup-v0.2.0.exe", "https://x/setup", 11),
+            asset_json("DocScan-Flash-Data.7z.001", "https://x/001", 22),
+            asset_json("DocScan-Flash-Data.7z.002", "https://x/002", 33),
             asset_json("SHA256SUMS", "https://x/sums", 44),
             asset_json("SHA256SUMS.sig", "https://x/sums.sig", 45),
-            asset_json("DocScan-Swift-Setup-v0.1.9.exe", "https://x/old", 55),
+            asset_json("DocScan-Flash-Setup-v0.1.9.exe", "https://x/old", 55),
             asset_json("app-v0.2.0.zip", "https://x/zip", 66),
         ]
         .join(",");
@@ -627,10 +627,10 @@ mod tests {
     /// 安装入口可直接收到的「完整资产集」样例（3 卷，便于制造断号）。
     fn complete_assets() -> Vec<UpdateAsset> {
         vec![
-            https_asset("DocScan-Swift-Setup-v0.2.0.exe", 11),
-            https_asset("DocScan-Swift-Data.7z.001", 22),
-            https_asset("DocScan-Swift-Data.7z.002", 33),
-            https_asset("DocScan-Swift-Data.7z.003", 44),
+            https_asset("DocScan-Flash-Setup-v0.2.0.exe", 11),
+            https_asset("DocScan-Flash-Data.7z.001", 22),
+            https_asset("DocScan-Flash-Data.7z.002", 33),
+            https_asset("DocScan-Flash-Data.7z.003", 44),
             https_asset("SHA256SUMS", 55),
             https_asset("SHA256SUMS.sig", 56),
         ]
@@ -651,7 +651,7 @@ mod tests {
 
     #[test]
     fn asset_name_is_exact_full_installer() {
-        assert_eq!(asset_name("0.2.0"), "DocScan-Swift-Setup-v0.2.0.exe");
+        assert_eq!(asset_name("0.2.0"), "DocScan-Flash-Setup-v0.2.0.exe");
         assert!(!asset_name("0.2.0").ends_with(".zip"));
     }
 
@@ -671,9 +671,9 @@ mod tests {
         assert_eq!(
             names,
             vec![
-                "DocScan-Swift-Setup-v0.2.0.exe",
-                "DocScan-Swift-Data.7z.001",
-                "DocScan-Swift-Data.7z.002",
+                "DocScan-Flash-Setup-v0.2.0.exe",
+                "DocScan-Flash-Data.7z.001",
+                "DocScan-Flash-Data.7z.002",
                 "SHA256SUMS",
                 "SHA256SUMS.sig",
             ]
@@ -691,7 +691,7 @@ mod tests {
     #[test]
     fn validate_rejects_tampered_list_missing_a_volume() {
         let mut assets = complete_assets();
-        assets.retain(|asset| asset.name != "DocScan-Swift-Data.7z.002");
+        assets.retain(|asset| asset.name != "DocScan-Flash-Data.7z.002");
         let error = validate_assets("0.2.0", &assets).unwrap_err();
         assert!(error.to_string().contains("断号"), "{error}");
     }
@@ -699,7 +699,7 @@ mod tests {
     #[test]
     fn validate_rejects_tampered_list_with_unknown_file() {
         let mut assets = complete_assets();
-        assets.push(https_asset("DocScan-Swift-Data.7z.001/../payload.exe", 1));
+        assets.push(https_asset("DocScan-Flash-Data.7z.001/../payload.exe", 1));
         let error = validate_assets("0.2.0", &assets).unwrap_err();
         assert!(error.to_string().contains("未知文件"), "{error}");
 
@@ -727,7 +727,7 @@ mod tests {
         assert!(error.to_string().contains(SUMS_NAME), "{error}");
 
         let mut assets = complete_assets();
-        assets.push(https_asset("DocScan-Swift-Setup-v0.2.0.exe", 1));
+        assets.push(https_asset("DocScan-Flash-Setup-v0.2.0.exe", 1));
         let error = validate_assets("0.2.0", &assets).unwrap_err();
         assert!(error.to_string().contains("完整安装包"), "{error}");
     }
@@ -735,9 +735,9 @@ mod tests {
     #[test]
     fn rejects_missing_setup_or_stray_exe() {
         let assets = [
-            asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 1),
+            asset_json("DocScan-Flash-Data.7z.001", "https://x/001", 1),
             asset_json("SHA256SUMS", "https://x/sums", 1),
-            asset_json("DocScan-Swift-Setup-v0.1.9.exe", "https://x/old", 1),
+            asset_json("DocScan-Flash-Setup-v0.1.9.exe", "https://x/old", 1),
             asset_json("app-v0.2.0.zip", "https://x/zip", 1),
         ]
         .join(",");
@@ -748,8 +748,8 @@ mod tests {
     #[test]
     fn rejects_missing_first_volume() {
         let assets = [
-            asset_json("DocScan-Swift-Setup-v0.2.0.exe", "https://x/setup", 1),
-            asset_json("DocScan-Swift-Data.7z.002", "https://x/002", 1),
+            asset_json("DocScan-Flash-Setup-v0.2.0.exe", "https://x/setup", 1),
+            asset_json("DocScan-Flash-Data.7z.002", "https://x/002", 1),
             asset_json("SHA256SUMS", "https://x/sums", 1),
             asset_json("SHA256SUMS.sig", "https://x/sums.sig", 1),
         ]
@@ -761,9 +761,9 @@ mod tests {
     #[test]
     fn rejects_volume_gap() {
         let assets = [
-            asset_json("DocScan-Swift-Setup-v0.2.0.exe", "https://x/setup", 1),
-            asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 1),
-            asset_json("DocScan-Swift-Data.7z.003", "https://x/003", 1),
+            asset_json("DocScan-Flash-Setup-v0.2.0.exe", "https://x/setup", 1),
+            asset_json("DocScan-Flash-Data.7z.001", "https://x/001", 1),
+            asset_json("DocScan-Flash-Data.7z.003", "https://x/003", 1),
             asset_json("SHA256SUMS", "https://x/sums", 1),
             asset_json("SHA256SUMS.sig", "https://x/sums.sig", 1),
         ]
@@ -775,8 +775,8 @@ mod tests {
     #[test]
     fn rejects_missing_sums() {
         let assets = [
-            asset_json("DocScan-Swift-Setup-v0.2.0.exe", "https://x/setup", 1),
-            asset_json("DocScan-Swift-Data.7z.001", "https://x/001", 1),
+            asset_json("DocScan-Flash-Setup-v0.2.0.exe", "https://x/setup", 1),
+            asset_json("DocScan-Flash-Data.7z.001", "https://x/001", 1),
         ]
         .join(",");
         let error = resolve_assets(&release_json(&assets, "v0.2.0")).unwrap_err();
@@ -787,7 +787,7 @@ mod tests {
     fn version_dir_groups_all_assets_under_version() {
         // 合成根目录（含空格与层级），避免写死机器形态绝对路径。
         let root = std::env::temp_dir()
-            .join("DocScan-Swift Synthetic")
+            .join("DocScan-Flash Synthetic")
             .join("updates");
         assert_eq!(version_dir(&root, "0.2.0"), root.join("0.2.0"));
     }
@@ -795,10 +795,10 @@ mod tests {
     #[test]
     fn downloads_use_part_file_then_atomic_rename() {
         let dir = temp_dir("atomic");
-        let part = part_path(&dir.join("DocScan-Swift-Data.7z.002"));
-        assert!(part.to_string_lossy().ends_with("DocScan-Swift-Data.7z.002.part"));
+        let part = part_path(&dir.join("DocScan-Flash-Data.7z.002"));
+        assert!(part.to_string_lossy().ends_with("DocScan-Flash-Data.7z.002.part"));
         std::fs::write(&part, b"partial").unwrap();
-        let target = dir.join("DocScan-Swift-Data.7z.002");
+        let target = dir.join("DocScan-Flash-Data.7z.002");
         std::fs::write(&target, b"stale").unwrap();
         finalize_download(&part, &target).unwrap();
         assert!(!part.exists());
@@ -816,23 +816,23 @@ mod tests {
             source.to_string_lossy().replace('\\', "/")
         );
         let asset = UpdateAsset {
-            name: "DocScan-Swift-Data.7z.001".into(),
+            name: "DocScan-Flash-Data.7z.001".into(),
             url,
             size: 13,
         };
         let target = download_asset_curl(&asset, &dir).unwrap();
-        assert_eq!(target.file_name().unwrap(), "DocScan-Swift-Data.7z.001");
+        assert_eq!(target.file_name().unwrap(), "DocScan-Flash-Data.7z.001");
         assert_eq!(std::fs::read(&target).unwrap(), b"payload-bytes");
         assert!(!part_path(&target).exists());
 
         // 大小不符：失败且不留下正式文件。
         let truncated = UpdateAsset {
-            name: "DocScan-Swift-Data.7z.002".into(),
+            name: "DocScan-Flash-Data.7z.002".into(),
             url: asset.url.clone(),
             size: 99,
         };
         assert!(download_asset_curl(&truncated, &dir).is_err());
-        assert!(!dir.join("DocScan-Swift-Data.7z.002").exists());
+        assert!(!dir.join("DocScan-Flash-Data.7z.002").exists());
 
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -840,10 +840,10 @@ mod tests {
     #[test]
     fn sha256_sums_parser_is_exact() {
         let hash = "a".repeat(64);
-        let sums = format!("{hash}  DocScan-Swift-Setup-v0.2.0.exe\n");
+        let sums = format!("{hash}  DocScan-Flash-Setup-v0.2.0.exe\n");
         let parsed = parse_sums(&sums).unwrap();
         assert_eq!(
-            parsed.get("DocScan-Swift-Setup-v0.2.0.exe").map(String::as_str),
+            parsed.get("DocScan-Flash-Setup-v0.2.0.exe").map(String::as_str),
             Some(hash.as_str())
         );
         assert!(parse_sums("not-a-hash  file.exe\n").is_err());
@@ -853,29 +853,29 @@ mod tests {
     #[test]
     fn verify_downloads_checks_every_file_against_sums() {
         let dir = temp_dir("verify-ok");
-        let setup = dir.join("DocScan-Swift-Setup-v0.2.0.exe");
-        let volume = dir.join("DocScan-Swift-Data.7z.001");
+        let setup = dir.join("DocScan-Flash-Setup-v0.2.0.exe");
+        let volume = dir.join("DocScan-Flash-Data.7z.001");
         std::fs::write(&setup, b"setup-bytes").unwrap();
         std::fs::write(&volume, b"volume-bytes").unwrap();
         let assets = vec![
             UpdateAsset {
-                name: "DocScan-Swift-Setup-v0.2.0.exe".into(),
+                name: "DocScan-Flash-Setup-v0.2.0.exe".into(),
                 url: "https://x/setup".into(),
                 size: 11,
             },
             UpdateAsset {
-                name: "DocScan-Swift-Data.7z.001".into(),
+                name: "DocScan-Flash-Data.7z.001".into(),
                 url: "https://x/001".into(),
                 size: 12,
             },
         ];
         let mut sums = BTreeMap::new();
         sums.insert(
-            "DocScan-Swift-Setup-v0.2.0.exe".to_string(),
+            "DocScan-Flash-Setup-v0.2.0.exe".to_string(),
             hash_sha256(&setup).unwrap(),
         );
         sums.insert(
-            "DocScan-Swift-Data.7z.001".to_string(),
+            "DocScan-Flash-Data.7z.001".to_string(),
             hash_sha256(&volume).unwrap(),
         );
         assert!(verify_downloads(&dir, &assets, &sums).is_ok());
@@ -885,17 +885,17 @@ mod tests {
         assert!(verify_downloads(&dir, &assets, &sums).is_err());
 
         // 清单缺项 → 失败（即便文件都在）。
-        sums.remove("DocScan-Swift-Data.7z.001");
+        sums.remove("DocScan-Flash-Data.7z.001");
         assert!(verify_downloads(&dir, &assets, &sums).is_err());
 
         // 清单多列未下载资产 → 失败。
         let mut extra = BTreeMap::new();
         extra.insert(
-            "DocScan-Swift-Setup-v0.2.0.exe".to_string(),
+            "DocScan-Flash-Setup-v0.2.0.exe".to_string(),
             hash_sha256(&setup).unwrap(),
         );
         extra.insert(
-            "DocScan-Swift-Data.7z.001".to_string(),
+            "DocScan-Flash-Data.7z.001".to_string(),
             hash_sha256(&volume).unwrap(),
         );
         extra.insert("ghost.exe".to_string(), "b".repeat(64));
@@ -907,13 +907,13 @@ mod tests {
     #[test]
     fn manifest_asset_is_verified_by_itself_not_against_itself() {
         let dir = temp_dir("verify-manifest");
-        let setup = dir.join("DocScan-Swift-Setup-v0.2.0.exe");
-        let volume = dir.join("DocScan-Swift-Data.7z.001");
+        let setup = dir.join("DocScan-Flash-Setup-v0.2.0.exe");
+        let volume = dir.join("DocScan-Flash-Data.7z.001");
         let sums_path = dir.join(SUMS_NAME);
         std::fs::write(&setup, b"setup-bytes").unwrap();
         std::fs::write(&volume, b"volume-bytes").unwrap();
         let sums_text = format!(
-            "{}  DocScan-Swift-Setup-v0.2.0.exe\n{}  DocScan-Swift-Data.7z.001\n",
+            "{}  DocScan-Flash-Setup-v0.2.0.exe\n{}  DocScan-Flash-Data.7z.001\n",
             hash_sha256(&setup).unwrap(),
             hash_sha256(&volume).unwrap()
         );
@@ -921,12 +921,12 @@ mod tests {
 
         let assets = vec![
             UpdateAsset {
-                name: "DocScan-Swift-Setup-v0.2.0.exe".into(),
+                name: "DocScan-Flash-Setup-v0.2.0.exe".into(),
                 url: "https://x/setup".into(),
                 size: 11,
             },
             UpdateAsset {
-                name: "DocScan-Swift-Data.7z.001".into(),
+                name: "DocScan-Flash-Data.7z.001".into(),
                 url: "https://x/001".into(),
                 size: 12,
             },

@@ -1,4 +1,4 @@
-# DocScan-Swift 第三方组件与模型声明
+# DocScan-Flash 第三方组件与模型声明
 
 版本：1.0.0
 

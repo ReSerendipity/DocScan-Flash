@@ -1,7 +1,7 @@
-# DocScan Swift
+# DocScan Flash
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ReSerendipity/DocScan-Swift/ci.yml?branch=main)](https://github.com/ReSerendipity/DocScan-Swift/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/ReSerendipity/DocScan-Swift)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/ReSerendipity/DocScan-Flash/ci.yml?branch=main)](https://github.com/ReSerendipity/DocScan-Flash/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/ReSerendipity/DocScan-Flash)](LICENSE)
 
 本地 OCR 与文档解析工作台：导入 PNG / JPEG / 扫描 PDF，在本机逐页渲染，输出保留阅读顺序、表格结构与公式的 Markdown / JSON。
 
@@ -41,11 +41,11 @@
 
 **工作台实拍（2026-12-14，真实运行界面，示例输入为程序化合成文档页）**
 
-![主界面：导入区、模型就绪状态（PaddlePaddle READY / lightonai NOT_READY）与识别选项](docs/assets/readme-docscan-swift-01-home-20261214.png)
+![主界面：导入区、模型就绪状态（PaddlePaddle READY / lightonai NOT_READY）与识别选项](docs/assets/readme-docscan-flash-01-home-20261214.png)
 
-![识别完成态：任务 SUCCEEDED、进度 100%、页面渲染预览与 Markdown 输出，附下载入口](docs/assets/readme-docscan-swift-02-result-20261214.png)
+![识别完成态：任务 SUCCEEDED、进度 100%、页面渲染预览与 Markdown 输出，附下载入口](docs/assets/readme-docscan-flash-02-result-20261214.png)
 
-![同一任务的 JSON 页签：结构化识别结果（page_index/status/markdown）](docs/assets/readme-docscan-swift-03-json-20261214.png)
+![同一任务的 JSON 页签：结构化识别结果（page_index/status/markdown）](docs/assets/readme-docscan-flash-03-json-20261214.png)
 
 *图注：在真实本地服务中导入一张程序化合成的中英文测试文档（含表格），用默认复杂版面档 PaddleOCR-VL-1.6 完成识别；上图为主界面与两档模型状态（轻档未启动外部服务如实显示 `NOT_READY`），中图为 `SUCCEEDED` 后的页面预览 + Markdown，下图为 JSON 结构化输出。画面仅截取页面相关区域，不含本机路径等可识别元素。*
 
@@ -56,7 +56,7 @@
 ```bash
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -m docscan_swift
+.venv/Scripts/python -m docscan_flash
 ```
 
 打开 `http://127.0.0.1:8765`。可用 `--port` 更换端口；服务地址仍固定为回环。
@@ -68,8 +68,8 @@ python -m venv .venv
 桌面安装器会把 `docscan` 注册到当前用户 PATH；安装包内使用自带 runtime，无需用户安装 Python。源码直跑：
 
 ```bash
-python docscan_swift/cli.py --help
-python -m docscan_swift.cli models list --json
+python docscan_flash/cli.py --help
+python -m docscan_flash.cli models list --json
 ```
 
 常用示例：
@@ -103,14 +103,14 @@ docscan system gpu --json
 
 ## 桌面更新
 
-客户端「检查更新」与官网下载共用同一套完整资产：`DocScan-Swift-Setup-v<version>.exe` + `DocScan-Swift-Data.7z.001..NNN` + `SHA256SUMS`；全部下载到 `%LOCALAPPDATA%\DocScan-Swift\updates\<version>`，逐文件校验 SHA256 后以 `/S /RELAUNCH` 静默安装并由安装器自动重启应用；不维护增量包第二套资产。详见 [docs/UPDATE_ROUTE.md](docs/UPDATE_ROUTE.md)。
+客户端「检查更新」与官网下载共用同一套完整资产：`DocScan-Flash-Setup-v<version>.exe` + `DocScan-Flash-Data.7z.001..NNN` + `SHA256SUMS`；全部下载到 `%LOCALAPPDATA%\DocScan-Flash\updates\<version>`，逐文件校验 SHA256 后以 `/S /RELAUNCH` 静默安装并由安装器自动重启应用；不维护增量包第二套资产。详见 [docs/UPDATE_ROUTE.md](docs/UPDATE_ROUTE.md)。
 
 ## 无模型开发模式
 
 直接启动即可导入样例并创建任务。应用会先本地渲染，再检查模型；未配置权重或推理服务时，任务进入 `NOT_READY`，不调用模型。
 
 ```bash
-.venv/Scripts/python -m docscan_swift --check
+.venv/Scripts/python -m docscan_flash --check
 ```
 
 ## 模型配置
@@ -138,7 +138,7 @@ python -m venv .venv-real
 $env:DOCSCAN_PADDLE_LAYOUT_DIR = "<仓库根>\models\PP-DocLayoutV2"
 $env:DOCSCAN_PADDLE_VLM_DIR = "<仓库根>\models\PaddleOCR-VL-1.6"
 $env:DOCSCAN_PADDLE_DEVICE = "gpu"
-.venv-real\Scripts\python -m docscan_swift
+.venv-real\Scripts\python -m docscan_flash
 ```
 
 必须显式提供两个模型目录，避免官方流水线自动下载。权重不入库；本机放置于项目内 `models/`（已被 `.gitignore` 忽略）。
@@ -230,7 +230,7 @@ JSON 顶层包含：
 ## 目录
 
 ```text
-docscan_swift/
+docscan_flash/
   adapters/       LightOnOCR 与 PaddleOCR 按需适配
   web/            无构建步骤的本地工作台
   api.py          回环 API 与静态页面
@@ -242,7 +242,7 @@ docscan_swift/
   models.py       模型清单加载
   errors.py       错误类型
   portfile.py     端口文件读写
-  __main__.py     `python -m docscan_swift` 入口
+  __main__.py     `python -m docscan_flash` 入口
   batch.py        文档级批量编排、持久清单与断点续跑
   documents.py    输入校验、PDF 渲染、长页分段
   outputs.py      Markdown / JSON、表格与坐标归一化
@@ -271,8 +271,8 @@ docs/MODELS.md              模型、许可与实测显存证据
 
 ## English
 
-DocScan Swift is a local OCR and document-parsing workbench. It imports PNG/JPEG or scanned PDF files, renders pages on the machine, and outputs Markdown/JSON that preserves reading order, table structure, and formulas. The backend listens only on 127.0.0.1, so documents never leave the computer, and the optional LightOnOCR adapter accepts literal loopback addresses only. Run it with `python -m docscan_swift` (default http://127.0.0.1:8765) or through the `docscan` CLI. Model weights are neither bundled nor auto-downloaded: the default complex pipeline needs PP-DocLayoutV2 and PaddleOCR-VL-1.6 under `models/`, while the lightweight tier talks to a user-started, vLLM-compatible LightOnOCR-3-0.8B service. Without weights the app reports NOT_READY and never fabricates recognition text.
+DocScan Flash is a local OCR and document-parsing workbench. It imports PNG/JPEG or scanned PDF files, renders pages on the machine, and outputs Markdown/JSON that preserves reading order, table structure, and formulas. The backend listens only on 127.0.0.1, so documents never leave the computer, and the optional LightOnOCR adapter accepts literal loopback addresses only. Run it with `python -m docscan_flash` (default http://127.0.0.1:8765) or through the `docscan` CLI. Model weights are neither bundled nor auto-downloaded: the default complex pipeline needs PP-DocLayoutV2 and PaddleOCR-VL-1.6 under `models/`, while the lightweight tier talks to a user-started, vLLM-compatible LightOnOCR-3-0.8B service. Without weights the app reports NOT_READY and never fabricates recognition text.
 
-![Recognized result: page preview plus Markdown output with download links](docs/assets/readme-docscan-swift-02-result-20261214.png)
+![Recognized result: page preview plus Markdown output with download links](docs/assets/readme-docscan-flash-02-result-20261214.png)
 
 *Caption: a completed task in the real running local workbench — status `SUCCEEDED`, progress 100%, rendered page preview and Markdown output, with Markdown/JSON download links. Input is a programmatically generated synthetic document; screenshot taken on 2026-12-14.*

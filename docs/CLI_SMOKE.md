@@ -26,7 +26,7 @@ DOCSCAN_PADDLE_LAYOUT_DIR=<repo>/models/PP-DocLayoutV2 \
 DOCSCAN_PADDLE_VLM_DIR=<repo>/models/PaddleOCR-VL-1.6 \
 DOCSCAN_PADDLE_DEVICE=gpu \
 DOCSCAN_DATA_DIR=<tmp>/s4-smoke-data \
-<repo>/.venv-real/Scripts/python.exe <repo>/docscan_swift/cli.py \
+<repo>/.venv-real/Scripts/python.exe <repo>/docscan_flash/cli.py \
   tasks submit real-two-page.pdf --model complex --no-remote --json --verbose \
   -o <tmp>/s4-smoke-output
 ```

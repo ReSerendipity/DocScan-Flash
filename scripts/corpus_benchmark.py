@@ -22,10 +22,10 @@ from typing import Any, Iterable
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from docscan_swift.adapters.base import OCRAdapter, OCRResult  # noqa: E402
-from docscan_swift.adapters.lighton import LightOnAdapter  # noqa: E402
-from docscan_swift.adapters.paddle import PaddleAdapter  # noqa: E402
-from docscan_swift.config import Settings  # noqa: E402
+from docscan_flash.adapters.base import OCRAdapter, OCRResult  # noqa: E402
+from docscan_flash.adapters.lighton import LightOnAdapter  # noqa: E402
+from docscan_flash.adapters.paddle import PaddleAdapter  # noqa: E402
+from docscan_flash.config import Settings  # noqa: E402
 
 DEFAULT_MANIFEST = ROOT / "benchmarks" / "golden_corpus" / "manifest.json"
 REPORT_DIR = ROOT / "reports"

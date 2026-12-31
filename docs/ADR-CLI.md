@@ -1,4 +1,4 @@
-# ADR：DocScan-Swift CLI 适配与调用边界
+# ADR：DocScan-Flash CLI 适配与调用边界
 
 - 状态：已接受（2026-11-26）
 - 范围：CLI 全局命令、P0–P4 子命令族、常驻服务复用、双引擎边界、更新路线另见 `docs/UPDATE_ROUTE.md`
@@ -28,16 +28,16 @@
 
 ### 1.2 引擎与数据
 
-- `complex` → `PaddleAdapter`：本地 PP-DocLayoutV2 + PaddleOCR-VL-1.6，进程内缓存 `_pipeline`；**权重不入包**，靠 `DOCSCAN_MODELS_DIR` 映射到 `%LOCALAPPDATA%\DocScan-Swift\models`。
+- `complex` → `PaddleAdapter`：本地 PP-DocLayoutV2 + PaddleOCR-VL-1.6，进程内缓存 `_pipeline`；**权重不入包**，靠 `DOCSCAN_MODELS_DIR` 映射到 `%LOCALAPPDATA%\DocScan-Flash\models`。
 - `light` → `LightOnAdapter`：只连接字面回环 `http://127.0.0.1:8010/v1` 的 OpenAI 兼容 vLLM；应用不启动、不下载该服务。
 - `TaskManager` 已是 service layer：单线程线程池、`create/get/list/wait/cancel/retry/page_path/result_path`；CLI 不得绕过它直接调 adapter。
-- 原 `docscan_swift/__main__.py` 只有 `--port` / `--check`，是服务启动器，**不是产品 CLI**。
+- 原 `docscan_flash/__main__.py` 只有 `--port` / `--check`，是服务启动器，**不是产品 CLI**。
 
 ## 2. 决策
 
 ### D1：命令名与安装位置
 
-统一使用 **`docscan`**（不提供 `docscan-swift` 别名，避免双名漂移）。安装后 shim 位于 `%LOCALAPPDATA%\Programs\DocScan-Swift\docscan.cmd`，注册到 HKCU `Environment\Path`。CLI 源码放在 `docscan_swift/cli*.py`，而不是新建 `app/integrated_app/`——本仓 staging 白名单已包含 `docscan_swift/`，无需改打包脚本即可随包分发。
+统一使用 **`docscan`**（不提供 `docscan-flash` 别名，避免双名漂移）。安装后 shim 位于 `%LOCALAPPDATA%\Programs\DocScan-Flash\docscan.cmd`，注册到 HKCU `Environment\Path`。CLI 源码放在 `docscan_flash/cli*.py`，而不是新建 `app/integrated_app/`——本仓 staging 白名单已包含 `docscan_flash/`，无需改打包脚本即可随包分发。
 
 ### D2：双模式混合 + JSON 输出
 

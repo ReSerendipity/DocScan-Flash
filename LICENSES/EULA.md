@@ -1,4 +1,4 @@
-# DocScan-Swift 最终用户许可协议（EULA）
+# DocScan-Flash 最终用户许可协议（EULA）
 
 版本：1.0.0　　生效日期：2026-12-05
 

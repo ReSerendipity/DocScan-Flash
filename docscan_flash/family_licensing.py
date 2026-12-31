@@ -1,4 +1,4 @@
-"""FAM-09：DocScan-Swift 许可版本化、接受记录与许可页。"""
+"""FAM-09：DocScan-Flash 许可版本化、接受记录与许可页。"""
 
 from __future__ import annotations
 
@@ -136,8 +136,8 @@ def register_license_routes(app, repo_root: Path, data_dir: Path) -> None:
         if product is None:
             return HTMLResponse("<h1>许可文件未安装</h1>", status_code=503)
         return HTMLResponse(
-            "<!doctype html><meta charset='utf-8'><title>DocScan-Swift 许可</title>"
-            "<h1>DocScan-Swift 许可</h1>"
+            "<!doctype html><meta charset='utf-8'><title>DocScan-Flash 许可</title>"
+            "<h1>DocScan-Flash 许可</h1>"
             f"<p>许可版本 {product['license_version']} / EULA {product['eula_version']}</p>"
             "<p>完整许可文件见安装目录 LICENSES/。</p>"
         )

@@ -1,5 +1,5 @@
 fastapi>=0.168.4,<1
 uvicorn>=0.55.0,<1
-python-multipart>=0.0.9,<1
+python-multipart>=0.0.37,<1
 Pillow>=13.0.0,<14
 pypdfium2>=5.16.0,<6

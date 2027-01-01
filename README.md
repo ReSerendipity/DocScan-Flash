@@ -10,21 +10,9 @@
 > 治理规范：[ReSerendipity/.github/governance](https://github.com/ReSerendipity/.github/tree/main/governance)
 > 公开契约：[docs/agent-contract.md](docs/agent-contract.md) · 发版档案：[docs/RELEASE_PROFILE.md](docs/RELEASE_PROFILE.md)
 
-## 当前验证状态
+## 当前状态
 
-- 状态：`MODEL_TESTED`（范围：单张原创中文 A4 文档，PP-DocLayoutV2 版面检测 + PaddleOCR-VL-1.6 VLM，Windows 原生 GPU）
-- 已完成：源码、输入校验、PDF 本地渲染、长页分段、任务状态、取消 / 重试 / 超时边界、Markdown / JSON 输出。
-- 多页 PDF 契约已覆盖（合成双页 fixture + fake OCR）；真实模型双页 PDF 已完成冒烟，更大样本与复杂扫描质量仍待扩展。
-- 轻档 LightOnOCR 回环假服务契约已覆盖（成功 / 空结果 / HTTP 异常 / 重定向 / 重试）；vLLM 未启动时仍为 `NOT_READY`，真实轻档链路未验收。
-- 自动化测试：CI 固定 Python 3.12，运行 ruff、CLI mypy 与 pytest；`compileall` 与 `pip check` 为本地补充验证。
-- 真实 OCR 已扩展至双页 PDF：`EXIT=0`、75.5 s、峰值显存 9,801 MiB、两页均 SUCCEEDED、12/12 表格单元格、无 `unparsed`；详见 [docs/CLI_SMOKE.md](docs/CLI_SMOKE.md)。
-- 开发模式 HTTP 冒烟：`PASS`，真实 Uvicorn + PNG 上传 + `NOT_READY` + 页面预览，无模型推理。
-- 真实浏览器冒烟：PNG 真实模型链路 `PASS`（R4）；R5-A 准备阶段已覆盖 PNG / PDF 文件选择、页数预览、`NOT_READY` 按钮禁用与无任务创建。
-- 真实 OCR（2026-11-25，RTX 5070 Ti Laptop 12GB）：官方权重经 ModelScope 下载并校验 SHA256；页面 1654×2339 / 200 DPI；模型加载 11.7 s；版面 + VLM 推理 20.9 s；峰值显存 8,786 MiB；VLM BF16、版面 FP32。
-- 输出：11 个版面块、1 个 5×4 表格；Markdown 含中文标题、英文行与全部表格单元格，无 `unparsed`。
-- 项目 API：真实服务 `READY`，上传同一页面后任务 `SUCCEEDED`（37.8 s），Markdown / JSON 均可下载且内容校验通过。
-- 未覆盖：更大规模真实模型多页 PDF、倾斜或低质扫描、手写体、古籍、公式、复杂合并单元格、8 GB 显卡与其他 GPU 型号。
-- 无权重时仍显示 `NOT_READY`，保留页面预览，不生成伪造识别文本。
+复杂版面档（PaddleOCR-VL-1.6）已完成真实 OCR 冒烟，轻档需自备回环 vLLM 服务；未验证范围见「已知限制」，详细验证记录见 [docs/CLI_SMOKE.md](docs/CLI_SMOKE.md)。
 
 ## 功能
 
@@ -39,13 +27,13 @@
 - LightOnOCR grounding 标签与边界框；PaddleOCR 官方 `parsing_res_list` 块顺序与边界框。
 - 空结果、异常、无效文件、PDF 渲染失败、模型未就绪、任务超时均有独立状态。
 
-**工作台实拍（2026-12-14，真实运行界面，示例输入为程序化合成文档页）**
+**工作台实拍（2027-01-01，真实运行界面，示例输入为程序化合成文档页）**
 
-![主界面：导入区、模型就绪状态（PaddlePaddle READY / lightonai NOT_READY）与识别选项](docs/assets/readme-docscan-flash-01-home-20261214.png)
+![主界面：导入区、模型就绪状态（PaddlePaddle READY / lightonai NOT_READY）与识别选项](docs/assets/readme-docscan-flash-01-home-20270101.png)
 
-![识别完成态：任务 SUCCEEDED、进度 100%、页面渲染预览与 Markdown 输出，附下载入口](docs/assets/readme-docscan-flash-02-result-20261214.png)
+![识别完成态：任务 SUCCEEDED、进度 100%、页面渲染预览与 Markdown 输出，附下载入口](docs/assets/readme-docscan-flash-02-result-20270101.png)
 
-![同一任务的 JSON 页签：结构化识别结果（page_index/status/markdown）](docs/assets/readme-docscan-flash-03-json-20261214.png)
+![同一任务的 JSON 页签：结构化识别结果（page_index/status/markdown）](docs/assets/readme-docscan-flash-03-json-20270101.png)
 
 *图注：在真实本地服务中导入一张程序化合成的中英文测试文档（含表格），用默认复杂版面档 PaddleOCR-VL-1.6 完成识别；上图为主界面与两档模型状态（轻档未启动外部服务如实显示 `NOT_READY`），中图为 `SUCCEEDED` 后的页面预览 + Markdown，下图为 JSON 结构化输出。画面仅截取页面相关区域，不含本机路径等可识别元素。*
 
@@ -263,16 +251,10 @@ docs/MODELS.md              模型、许可与实测显存证据
 
 组件依赖、数据流、外部运行时与变更影响面见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
-## 发布与更新（FAM-07/08/09）
-
-- FAM-07：Release 强制 `SHA256SUMS` + `SHA256SUMS.sig`（SSH Ed25519，`family-release-2026` / `family-release`）。更新器先验签、再校验安装包与分卷；缺签名拒绝更新。发布时执行 `scripts/release/sign_release.ps1`。
-- FAM-08：`family_update.ps1` 助手备份 `app/`、等待安装结果、轮询 `http://127.0.0.1:{port}/api/health`，失败回滚并重启旧版本；NSIS 失败分支写入结果文件。
-- FAM-09：内置 `family_licensing.py`，提供 `/license` 与 `/api/license/*`；EULA 接受记录持久化。
-
 ## English
 
 DocScan Flash is a local OCR and document-parsing workbench. It imports PNG/JPEG or scanned PDF files, renders pages on the machine, and outputs Markdown/JSON that preserves reading order, table structure, and formulas. The backend listens only on 127.0.0.1, so documents never leave the computer, and the optional LightOnOCR adapter accepts literal loopback addresses only. Run it with `python -m docscan_flash` (default http://127.0.0.1:8765) or through the `docscan` CLI. Model weights are neither bundled nor auto-downloaded: the default complex pipeline needs PP-DocLayoutV2 and PaddleOCR-VL-1.6 under `models/`, while the lightweight tier talks to a user-started, vLLM-compatible LightOnOCR-3-0.8B service. Without weights the app reports NOT_READY and never fabricates recognition text.
 
-![Recognized result: page preview plus Markdown output with download links](docs/assets/readme-docscan-flash-02-result-20261214.png)
+![Recognized result: page preview plus Markdown output with download links](docs/assets/readme-docscan-flash-02-result-20270101.png)
 
-*Caption: a completed task in the real running local workbench — status `SUCCEEDED`, progress 100%, rendered page preview and Markdown output, with Markdown/JSON download links. Input is a programmatically generated synthetic document; screenshot taken on 2026-12-14.*
+*Caption: a completed task in the real running local workbench — status `SUCCEEDED`, progress 100%, rendered page preview and Markdown output, with Markdown/JSON download links. Input is a programmatically generated synthetic document; screenshot taken on 2027-01-01.*
